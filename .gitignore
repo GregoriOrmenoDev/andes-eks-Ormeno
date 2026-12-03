@@ -1,0 +1,30 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+plan_output.txt
+apply.log
+destroy.log
+terraform.tfvars
+*.auto.tfvars
+
+# Kubernetes renderizado / secretos
+k8s/rendered/
+k8s/*secret*.yaml
+!k8s/02-secret.example.yaml
+
+# Node
+node_modules/
+apps/api/node_modules/
+npm-debug.log
+
+# Entornos y llaves
+.env
+*.pem
+*.key
+*.p12
+
+# Sistema
+.DS_Store
+Thumbs.db

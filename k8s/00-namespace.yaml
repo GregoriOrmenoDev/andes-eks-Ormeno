@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: andes-prod
+  labels:
+    name: andes-prod
+    app.kubernetes.io/part-of: andes-market

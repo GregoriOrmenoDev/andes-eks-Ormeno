@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: andes
+      POSTGRES_USER: andes
+      POSTGRES_PASSWORD: andes
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U andes -d andes"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    image: andes-api:v1.0.0
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: andes
+      PGUSER: andes
+      PGPASSWORD: andes
+      APP_VERSION: v1.0.0
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: andes-frontend:v1.0.0
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./apps/frontend/nginx.local.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api

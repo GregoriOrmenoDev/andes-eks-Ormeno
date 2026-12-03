@@ -1,0 +1,79 @@
+name: Build and deploy Andes Market
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  EKS_CLUSTER: andes-eks-ormeno
+  ECR_API_REPO: andes-api
+  ECR_FRONTEND_REPO: andes-frontend
+  AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        if: ${{ env.AWS_ROLE_ARN != '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Configure AWS credentials (lab fallback)
+        if: ${{ env.AWS_ROLE_ARN == '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push API
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t "$REGISTRY/$ECR_API_REPO:$IMAGE_TAG" apps/api
+          docker push "$REGISTRY/$ECR_API_REPO:$IMAGE_TAG"
+
+      - name: Build and push frontend
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t "$REGISTRY/$ECR_FRONTEND_REPO:$IMAGE_TAG" apps/frontend
+          docker push "$REGISTRY/$ECR_FRONTEND_REPO:$IMAGE_TAG"
+
+      - name: Update kubeconfig
+        run: aws eks update-kubeconfig --region "$AWS_REGION" --name "$EKS_CLUSTER"
+
+      - name: Deploy new images
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          kubectl set image deployment/api api="$REGISTRY/$ECR_API_REPO:$IMAGE_TAG" -n andes-prod
+          kubectl set image deployment/frontend frontend="$REGISTRY/$ECR_FRONTEND_REPO:$IMAGE_TAG" -n andes-prod
+          kubectl rollout status deployment/api -n andes-prod --timeout=300s
+          kubectl rollout status deployment/frontend -n andes-prod --timeout=300s
+
+      - name: Show ALB URL
+        run: |
+          kubectl get ingress andes-ingress -n andes-prod \
+            -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'
+          echo

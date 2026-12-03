@@ -1,0 +1,27 @@
+flowchart LR
+    U[Usuarios / Internet] --> ALB[ALB público - Ingress]
+
+    subgraph VPC[VPC 10.0.0.0/16 - 2 AZ]
+        subgraph PUB[Subredes públicas]
+            ALB
+            NAT[NAT Gateway]
+        end
+
+        subgraph PRIV[Subredes privadas]
+            NG[EKS Managed Node Group<br/>2 x t3.small]
+            FE[Frontend Nginx<br/>2 réplicas]
+            API[API Node.js<br/>2-6 réplicas HPA]
+            DB[(PostgreSQL<br/>StatefulSet + PVC 5Gi)]
+            EBS[(EBS gp3)]
+            NG --> FE
+            NG --> API
+            NG --> DB
+            DB --- EBS
+        end
+    end
+
+    GH[GitHub Actions] -->|OIDC / credenciales temporales| ECR[Amazon ECR]
+    ECR --> NG
+    MS[metrics-server] --> API
+    LBC[AWS Load Balancer Controller] --> ALB
+    CSI[EBS CSI Driver] --> EBS

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Andes Market · Catálogo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Kubernetes y DevOps · AP7</p>
+        <h1>Andes Market</h1>
+        <p class="tagline">Catálogo en línea desplegado en Amazon EKS</p>
+      </div>
+    </header>
+
+    <main class="wrap grid">
+      <section class="card">
+        <h2>Agregar producto</h2>
+        <form id="product-form" autocomplete="off">
+          <label>
+            Nombre
+            <input id="name" name="name" required maxlength="120" placeholder="Laptop Andina" />
+          </label>
+          <label>
+            Precio (S/)
+            <input id="price" name="price" type="number" min="0" step="0.01" required placeholder="1999.90" />
+          </label>
+          <button type="submit">Guardar producto</button>
+        </form>
+        <p id="message" class="message" role="status"></p>
+      </section>
+
+      <section class="card">
+        <div class="row">
+          <h2>Productos</h2>
+          <span id="version" class="badge">...</span>
+        </div>
+        <ul id="products" class="products">
+          <li class="empty">Cargando...</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      Andes Market · frontend Nginx + API Node.js + PostgreSQL en EKS
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

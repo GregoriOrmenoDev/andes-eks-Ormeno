@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: andes-config
+  namespace: andes-prod
+  labels:
+    app.kubernetes.io/part-of: andes-market
+data:
+  PGHOST: "db"
+  PGPORT: "5432"
+  PGDATABASE: "andes"
+  PGUSER: "andes"
+  APP_VERSION: "v1.0.0"
