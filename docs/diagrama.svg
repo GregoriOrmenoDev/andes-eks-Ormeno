@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#42526e"/>
+    </marker>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 26px; font-weight: 700; fill: #10233f; }
+      .sub { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; fill: #5b6b85; }
+      .zone { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #5b6b85; letter-spacing: .08em; }
+      .box { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 600; fill: #10233f; }
+      .small { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #5b6b85; }
+      .mono { font-family: Consolas, monospace; font-size: 12px; fill: #33415c; }
+      .arrow { stroke: #42526e; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #8a97ad; stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1400" height="900" fill="#f6f8fc"/>
+  <text x="60" y="48" class="title">Andes Market · Arquitectura en AWS</text>
+  <text x="60" y="74" class="sub">Amazon EKS 1.37 · Región us-east-1 · 2 zonas de disponibilidad · Infraestructura como código (Terraform)</text>
+
+  <!-- Internet (fuera de la VPC) -->
+  <rect x="60" y="100" width="180" height="70" rx="12" fill="#ffffff" stroke="#c7d2e4"/>
+  <text x="150" y="128" text-anchor="middle" class="box">Usuarios</text>
+  <text x="150" y="150" text-anchor="middle" class="small">Internet</text>
+
+  <!-- GitHub + ECR (fuera de la VPC) -->
+  <rect x="1120" y="100" width="220" height="70" rx="12" fill="#ffffff" stroke="#c7d2e4"/>
+  <text x="1230" y="128" text-anchor="middle" class="box">GitHub Actions</text>
+  <text x="1230" y="150" text-anchor="middle" class="small">build + push</text>
+
+  <rect x="1120" y="190" width="220" height="70" rx="12" fill="#eef4ff" stroke="#9db8e8"/>
+  <text x="1230" y="218" text-anchor="middle" class="box">Amazon ECR</text>
+  <text x="1230" y="240" text-anchor="middle" class="small">andes-api · andes-frontend</text>
+
+  <!-- VPC -->
+  <rect x="60" y="200" width="1020" height="620" rx="18" fill="#ffffff" stroke="#9db8e8" stroke-width="2"/>
+  <path d="M60,218 a18,18 0 0 1 18,-18 h984 a18,18 0 0 1 18,18 v22 h-1020 z" fill="#e8f0ff"/>
+  <text x="82" y="228" class="zone">VPC · 10.0.0.0/16 · 2 AZ</text>
+
+  <!-- Subredes públicas -->
+  <rect x="90" y="260" width="450" height="110" rx="12" fill="#f2f7ff" stroke="#b9cbe8" stroke-dasharray="6 4"/>
+  <text x="106" y="280" class="zone">SUBRED PÚBLICA · us-east-1a</text>
+  <rect x="590" y="260" width="450" height="110" rx="12" fill="#f2f7ff" stroke="#b9cbe8" stroke-dasharray="6 4"/>
+  <text x="606" y="280" class="zone">SUBRED PÚBLICA · us-east-1b</text>
+
+  <!-- ALB -->
+  <rect x="260" y="292" width="620" height="60" rx="10" fill="#e6f7f0" stroke="#38a37d"/>
+  <text x="570" y="316" text-anchor="middle" class="box">Application Load Balancer · internet-facing</text>
+  <text x="570" y="336" text-anchor="middle" class="small">Ingress: / → frontend · /api → api</text>
+
+  <!-- NAT -->
+  <rect x="930" y="292" width="90" height="60" rx="10" fill="#fff5e6" stroke="#d99a2b"/>
+  <text x="975" y="316" text-anchor="middle" class="box">NAT GW</text>
+  <text x="975" y="336" text-anchor="middle" class="small">1 solo</text>
+
+  <!-- Subredes privadas -->
+  <rect x="90" y="392" width="450" height="400" rx="12" fill="#f7fbf8" stroke="#a9cdbb" stroke-dasharray="6 4"/>
+  <text x="106" y="412" class="zone">SUBRED PRIVADA · us-east-1a</text>
+  <rect x="590" y="392" width="450" height="400" rx="12" fill="#f7fbf8" stroke="#a9cdbb" stroke-dasharray="6 4"/>
+  <text x="606" y="412" class="zone">SUBRED PRIVADA · us-east-1b</text>
+
+  <!-- Node group -->
+  <rect x="112" y="424" width="916" height="346" rx="12" fill="#f4f8f6" stroke="#7fb39a" stroke-width="1.5"/>
+  <text x="128" y="446" class="zone">EKS MANAGED NODE GROUP · 2 × t3.small (min 1 · max 3)</text>
+
+  <!-- Nodo 1 -->
+  <rect x="134" y="462" width="406" height="288" rx="10" fill="#ffffff" stroke="#b7c9bf"/>
+  <text x="150" y="483" class="small">Nodo 1 · us-east-1a</text>
+
+  <rect x="152" y="498" width="172" height="84" rx="9" fill="#e9f2ff" stroke="#6f9bd6"/>
+  <text x="238" y="528" text-anchor="middle" class="box">Frontend</text>
+  <text x="238" y="548" text-anchor="middle" class="small">Nginx · 2 réplicas</text>
+  <text x="238" y="566" text-anchor="middle" class="mono">:8080</text>
+
+  <rect x="340" y="498" width="180" height="84" rx="9" fill="#e9f2ff" stroke="#6f9bd6"/>
+  <text x="430" y="528" text-anchor="middle" class="box">API REST</text>
+  <text x="430" y="548" text-anchor="middle" class="small">Node.js · 2-6 réplicas</text>
+  <text x="430" y="566" text-anchor="middle" class="mono">:3000 · HPA CPU 60%</text>
+
+  <rect x="152" y="604" width="368" height="88" rx="9" fill="#fdf3e7" stroke="#d9a15e"/>
+  <text x="336" y="632" text-anchor="middle" class="box">PostgreSQL 16 · StatefulSet</text>
+  <text x="336" y="652" text-anchor="middle" class="small">PVC 5 Gi · StorageClass gp3</text>
+  <text x="336" y="672" text-anchor="middle" class="mono">db-0 · :5432</text>
+
+  <!-- Nodo 2 -->
+  <rect x="560" y="462" width="446" height="288" rx="10" fill="#ffffff" stroke="#b7c9bf"/>
+  <text x="576" y="483" class="small">Nodo 2 · us-east-1b</text>
+
+  <rect x="578" y="498" width="200" height="84" rx="9" fill="#e9f2ff" stroke="#6f9bd6"/>
+  <text x="678" y="528" text-anchor="middle" class="box">Pods réplica</text>
+  <text x="678" y="548" text-anchor="middle" class="small">Frontend · API</text>
+  <text x="678" y="566" text-anchor="middle" class="small">HPA agrega réplicas</text>
+
+  <rect x="798" y="498" width="190" height="84" rx="9" fill="#f0edff" stroke="#8f7fd6"/>
+  <text x="893" y="528" text-anchor="middle" class="box">metrics-server</text>
+  <text x="893" y="548" text-anchor="middle" class="small">métricas de CPU</text>
+  <text x="893" y="566" text-anchor="middle" class="small">kube-system</text>
+
+  <rect x="578" y="604" width="410" height="88" rx="9" fill="#f0edff" stroke="#8f7fd6"/>
+  <text x="783" y="632" text-anchor="middle" class="box">AWS Load Balancer Controller · EBS CSI</text>
+  <text x="783" y="652" text-anchor="middle" class="small">crean el ALB y los volúmenes EBS</text>
+  <text x="783" y="672" text-anchor="middle" class="small">kube-system</text>
+
+  <!-- EBS -->
+  <rect x="1120" y="330" width="220" height="84" rx="10" fill="#fff8e8" stroke="#d9a15e"/>
+  <text x="1230" y="358" text-anchor="middle" class="box">Amazon EBS</text>
+  <text x="1230" y="378" text-anchor="middle" class="small">volumen gp3 · 5 Gi</text>
+  <text x="1230" y="396" text-anchor="middle" class="small">datos de PostgreSQL</text>
+
+  <!-- CloudWatch -->
+  <rect x="1120" y="620" width="220" height="84" rx="10" fill="#eef7f2" stroke="#6fae8e"/>
+  <text x="1230" y="648" text-anchor="middle" class="box">CloudWatch Logs</text>
+  <text x="1230" y="668" text-anchor="middle" class="small">/andes/eks/andes-prod</text>
+  <text x="1230" y="686" text-anchor="middle" class="small">Fluent Bit (DaemonSet)</text>
+
+  <!-- Flechas -->
+  <path class="arrow" d="M240,168 L240,288"/>
+  <text x="248" y="232" class="small">HTTP</text>
+
+  <path class="arrow" d="M1230,170 L1230,186"/>
+
+  <path class="arrow" d="M1120,224 L1090,224"/>
+  <text x="1052" y="216" class="small">pull</text>
+
+  <path class="arrow" d="M430,352 L300,494"/>
+  <path class="arrow" d="M470,352 L430,494"/>
+
+  <path class="arrow" d="M420,582 L380,600"/>
+
+  <path class="arrow" d="M1028,560 L1042,560 L1042,352 L1024,352"/>
+  <text x="1050" y="470" transform="rotate(90 1050 470)" class="small">salida a Internet</text>
+
+  <path class="arrow" d="M1116,372 L1086,372"/>
+  <path class="dash" d="M988,648 L1116,660"/>
+
+  <!-- Leyenda -->
+  <text x="60" y="854" class="small">Flujo: usuario → ALB → pods (frontend/API) → PostgreSQL → EBS. Los nodos salen a Internet por el NAT Gateway. GitHub Actions publica en ECR y EKS descarga las imágenes.</text>
+  <text x="60" y="878" class="small">Sin IRSA/OIDC en el laboratorio: los controladores usan el instance profile del nodo (LabRole). En una cuenta personal se usaría IRSA o EKS Pod Identity.</text>
+</svg>
