@@ -185,7 +185,7 @@ kubectl rollout history deployment/api -n andes-prod
 ./scripts/destroy.ps1
 ```
 
-**Evidencia:** logs reales en CloudWatch (`/andes/eks/andes-prod`) y `terraform destroy` que eliminó **22 recursos**, con verificación por tags de que no quedan EKS, NAT, ALB, EBS, ECR ni la VPC `10.0.0.0/16`. El workflow se dejó listo en el repositorio; no se ejecutó en el laboratorio porque GitHub no puede asumir roles IAM/OIDC en esta cuenta (se documenta como limitación).
+**Evidencia:** logs reales en CloudWatch (`/andes/eks/andes-prod`) y `terraform destroy` que eliminó **22 recursos**, con verificación por tags de que no quedan EKS, NAT, ALB, EBS, ECR ni la VPC `10.0.0.0/16`. El workflow se dejó listo en el repositorio; no se ejecutó en el laboratorio porque GitHub no puede asumir roles IAM/OIDC en esta cuenta (se documenta como limitación). Para la grabación del video se recreó el ambiente y, al finalizar, se cerró la sesión de AWS Academy/Vocareum (End Lab), que termina los recursos de esa cuenta de laboratorio.
 
 ![Fase 9 - Destrucción](evidencias/resumen-fase9-destroy.png)
 

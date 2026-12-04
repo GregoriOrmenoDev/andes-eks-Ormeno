@@ -149,7 +149,7 @@ kubectl rollout history deployment/api -n andes-prod
 <p><strong>Destrucción:</strong></p>
 <pre><code class="language-powershell">./scripts/destroy.ps1
 </code></pre>
-<p><strong>Evidencia:</strong> logs reales en CloudWatch (<code>/andes/eks/andes-prod</code>) y <code>terraform destroy</code> que eliminó <strong>22 recursos</strong>, con verificación por tags de que no quedan EKS, NAT, ALB, EBS, ECR ni la VPC <code>10.0.0.0/16</code>. El workflow se dejó listo en el repositorio; no se ejecutó en el laboratorio porque GitHub no puede asumir roles IAM/OIDC en esta cuenta (se documenta como limitación).</p>
+<p><strong>Evidencia:</strong> logs reales en CloudWatch (<code>/andes/eks/andes-prod</code>) y <code>terraform destroy</code> que eliminó <strong>22 recursos</strong>, con verificación por tags de que no quedan EKS, NAT, ALB, EBS, ECR ni la VPC <code>10.0.0.0/16</code>. El workflow se dejó listo en el repositorio; no se ejecutó en el laboratorio porque GitHub no puede asumir roles IAM/OIDC en esta cuenta (se documenta como limitación). Para la grabación del video se recreó el ambiente y, al finalizar, se cerró la sesión de AWS Academy/Vocareum (End Lab), que termina los recursos de esa cuenta de laboratorio.</p>
 <p><img alt="Fase 9 - Destrucción" src="evidencias/resumen-fase9-destroy.png" /></p>
 <hr />
 <h2 id="4-preguntas-de-comprension">4. Preguntas de comprensión</h2>
