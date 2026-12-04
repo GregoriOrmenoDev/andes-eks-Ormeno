@@ -8,7 +8,7 @@
 **Región:** `us-east-1`  
 **Clúster:** `andes-eks-ormeno`  
 **Repositorio:** https://github.com/GregoriOrmenoDev/andes-eks-Ormeno.git  
-**Video:** `[PENDIENTE: URL del video]`
+**Video:** https://youtu.be/Sj8x9NoZcyQ
 
 ---
 

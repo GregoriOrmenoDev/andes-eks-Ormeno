@@ -38,7 +38,7 @@ h2 + p, h3 + p { margin-top: 3px; }
 <strong>Región:</strong> <code>us-east-1</code><br />
 <strong>Clúster:</strong> <code>andes-eks-ormeno</code><br />
 <strong>Repositorio:</strong> https://github.com/GregoriOrmenoDev/andes-eks-Ormeno.git<br />
-<strong>Video:</strong> <code>[PENDIENTE: URL del video]</code></p>
+<strong>Video:</strong> https://youtu.be/Sj8x9NoZcyQ</p>
 <hr />
 <h2 id="1-resumen-ejecutivo">1. Resumen ejecutivo</h2>
 <p>Se desplegó una aplicación de tres capas para el caso <strong>Andes Market</strong> sobre <strong>Amazon EKS 1.37</strong>. La infraestructura se definió con <strong>Terraform</strong> (VPC, subredes, NAT, clúster, node group y repositorios ECR). La aplicación se publicó con <strong>AWS Load Balancer Controller</strong> mediante un Ingress <code>internet-facing</code>, se configuró <strong>HPA</strong> por CPU, se realizó un <strong>rolling update</strong> y un <strong>rollback</strong> ante una versión defectuosa, y se dejó un pipeline de <strong>GitHub Actions</strong> para construir y publicar imágenes en ECR. Al final se destruyó toda la infraestructura.</p>
