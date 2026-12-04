@@ -28,3 +28,7 @@ npm-debug.log
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Logs de Terraform
+apply*.log
+destroy*.log
