@@ -6,7 +6,7 @@ Práctica calificada **S09 · AP7**: despliegue de una aplicación de 3 capas en
 - **Curso:** Kubernetes y DevOps
 - **Región:** `us-east-1`
 - **Clúster:** `andes-eks-ormeno`
-- **Repositorio:** `[PENDIENTE: URL del repositorio GitHub]`
+- **Repositorio:** https://github.com/GregoriOrmenoDev/andes-eks-Ormeno.git
 - **Video:** `[PENDIENTE: URL del video de 5 a 8 minutos]`
 
 ## Arquitectura

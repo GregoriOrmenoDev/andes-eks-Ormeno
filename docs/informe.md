@@ -7,7 +7,7 @@
 **Docente:** Jean Carlos Simón Rojas  
 **Región:** `us-east-1`  
 **Clúster:** `andes-eks-ormeno`  
-**Repositorio:** `[PENDIENTE: URL del repositorio GitHub]`  
+**Repositorio:** https://github.com/GregoriOrmenoDev/andes-eks-Ormeno.git  
 **Video:** `[PENDIENTE: URL del video]`
 
 ---
