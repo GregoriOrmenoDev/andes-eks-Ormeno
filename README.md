@@ -231,7 +231,7 @@ Las respuestas completas están en `docs/informe.md` (sección **Preguntas de co
 - **IRSA/OIDC:** el laboratorio Vocareum no permite `iam:CreateRole` ni `iam:CreateOpenIDConnectProvider`. El workflow de GitHub Actions está escrito para OIDC, pero en el laboratorio se ejecutó una validación local con credenciales temporales. En una cuenta personal basta con crear el proveedor OIDC y el rol `github-actions-andes` y guardar su ARN en el secret `AWS_ROLE_ARN`.
 - **Pipeline:** el workflow incluye un fallback con secrets temporales (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`) para laboratorios sin OIDC. **No se suben llaves al repositorio**; solo se configuran como GitHub Secrets. Si no hay Secrets, un paso *Preflight* lo detecta y el workflow termina en verde omitiendo build/deploy con un aviso, en vez de fallar. Con `AWS_ROLE_ARN` (OIDC) o las tres llaves temporales configuradas, ejecuta build, push a ECR y deploy real.
 - **Costo:** EKS y NAT Gateway generan costo por hora. El clúster se destruyó al terminar la práctica el **2026-12-03 a las 20:10 (-05:00)**; la verificación por tags no encontró EKS, NAT, ALB, EBS, ECR ni la VPC.
-- **Video:** pendiente de grabación por el estudiante (guion en `docs/guion-video.md`).
+- **Video:** pendiente de grabación por el estudiante.
 
 ## Créditos
 
