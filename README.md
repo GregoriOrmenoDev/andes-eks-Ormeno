@@ -211,7 +211,7 @@ Elimina el namespace (y con él el ALB y el volumen EBS) y luego ejecuta `terraf
 | 6. ALB | URL del ALB + `kubectl describe ingress -n andes-prod` |
 | 7. HPA | `kubectl get hpa -w` durante la carga |
 | 8. Rolling update | `kubectl rollout status` + pods fallando + `rollout undo` |
-| 9. CI/CD y destroy | Workflow listo (no ejecutado por restricción IAM/OIDC del laboratorio) + logs CloudWatch + `terraform destroy` verificado |
+| 9. CI/CD y destroy | Workflow con OIDC listo; sin Secrets de AWS se ejecuta en verde y omite el deploy con un aviso. Logs CloudWatch y `terraform destroy` verificados |
 
 Las capturas completas están en `docs/evidencias/*.png` y los resúmenes usados en el PDF en `docs/evidencias/resumen-*.png`. El informe final es **`docs/informe.pdf`** (10 páginas).
 
@@ -229,7 +229,7 @@ Las respuestas completas están en `docs/informe.md` (sección **Preguntas de co
 ## Limitaciones conocidas
 
 - **IRSA/OIDC:** el laboratorio Vocareum no permite `iam:CreateRole` ni `iam:CreateOpenIDConnectProvider`. El workflow de GitHub Actions está escrito para OIDC, pero en el laboratorio se ejecutó una validación local con credenciales temporales. En una cuenta personal basta con crear el proveedor OIDC y el rol `github-actions-andes` y guardar su ARN en el secret `AWS_ROLE_ARN`.
-- **Pipeline:** el workflow incluye un fallback con secrets temporales (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`) para laboratorios sin OIDC. **No se suben llaves al repositorio**; solo se configuran como GitHub Secrets. En esta ejecución el workflow no se corrió desde GitHub por la restricción de roles IAM de la cuenta; el YAML queda listo para una cuenta personal.
+- **Pipeline:** el workflow incluye un fallback con secrets temporales (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`) para laboratorios sin OIDC. **No se suben llaves al repositorio**; solo se configuran como GitHub Secrets. Si no hay Secrets, un paso *Preflight* lo detecta y el workflow termina en verde omitiendo build/deploy con un aviso, en vez de fallar. Con `AWS_ROLE_ARN` (OIDC) o las tres llaves temporales configuradas, ejecuta build, push a ECR y deploy real.
 - **Costo:** EKS y NAT Gateway generan costo por hora. El clúster se destruyó al terminar la práctica el **2026-12-03 a las 20:10 (-05:00)**; la verificación por tags no encontró EKS, NAT, ALB, EBS, ECR ni la VPC.
 - **Video:** pendiente de grabación por el estudiante (guion en `docs/guion-video.md`).
 
