@@ -1,0 +1,59 @@
+﻿===== Fase 1: Terraform apply (red + EKS + ECR) =====
+Fecha: 2026-12-03
+Region: us-east-1 | Cuenta: 730335284122
+
+--- terraform plan (resumen) ---
+  # aws_ecr_repository.api will be created
+  # aws_ecr_repository.frontend will be created
+  # aws_eip.nat will be created
+
+--- terraform apply ---
+aws_vpc.this: Creating...
+aws_ecr_repository.api: Creating...
+aws_ecr_repository.frontend: Creating...
+aws_eip.nat: Creating...
+aws_ecr_repository.frontend: Creation complete after 0s [id=andes-frontend]
+aws_ecr_repository.api: Creation complete after 0s [id=andes-api]
+aws_eip.nat: Creation complete after 2s [id=eipalloc-0bf9c2fefdeddea70]
+aws_vpc.this: Creation complete after 3s [id=vpc-0240d5b17948d4ddd]
+aws_internet_gateway.this: Creating...
+aws_subnet.public[0]: Creating...
+aws_subnet.private[0]: Creating...
+aws_subnet.public[1]: Creating...
+aws_subnet.private[1]: Creating...
+aws_internet_gateway.this: Creation complete after 1s [id=igw-0dd90a413d4094b84]
+aws_route_table.public: Creating...
+aws_subnet.private[1]: Creation complete after 1s [id=subnet-042467b43cd6f3a1e]
+aws_subnet.private[0]: Creation complete after 1s [id=subnet-056516186a18b24bf]
+aws_route_table.public: Creation complete after 1s [id=rtb-01ad6463b2dd745f1]
+...
+aws_eks_addon.ebs_csi: Still creating... [02m10s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [02m20s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [02m30s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [02m40s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [02m50s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [03m00s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [03m10s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [03m20s elapsed]
+aws_eks_addon.ebs_csi: Creation complete after 3m30s [id=andes-eks-ormeno:aws-ebs-csi-driver]
+
+Apply complete! Resources: 22 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+cluster_endpoint = "https://4B6633F9BCBB4A570D1F711EF7E4F962.gr7.us-east-1.eks.amazonaws.com"
+cluster_name = "andes-eks-ormeno"
+configure_kubectl = "aws eks update-kubeconfig --region us-east-1 --name andes-eks-ormeno"
+ecr_api_repository_url = "730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api"
+ecr_frontend_repository_url = "730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-frontend"
+private_subnet_ids = [
+  "subnet-056516186a18b24bf",
+  "subnet-042467b43cd6f3a1e",
+]
+public_subnet_ids = [
+  "subnet-0cd5282afd2539e61",
+  "subnet-0e81ef194d852dca9",
+]
+region = "us-east-1"
+vpc_id = "vpc-0240d5b17948d4ddd"
+

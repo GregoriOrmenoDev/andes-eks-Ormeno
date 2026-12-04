@@ -1,0 +1,2 @@
+total=227 ok=225 errors=2 availability=99.12%
+avg_ms=240.8 p95_ms=222.3 codes={200: 225, 502: 1, 'conn_error': 1}

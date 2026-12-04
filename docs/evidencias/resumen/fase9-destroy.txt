@@ -1,0 +1,20 @@
+$ terraform destroy -auto-approve
+aws_eks_cluster.this:     Destruction complete after 3m14s
+aws_nat_gateway.this:     Destruction complete after 51s
+aws_vpc.this:             Destruction complete after 1s
+Destroy complete! Resources: 22 destroyed.
+
+--- Verificacion (solo recursos del cluster andes-eks-ormeno) ---
+$ aws eks list-clusters                          -> vacio
+$ aws ec2 describe-nat-gateways (available)      -> sin NAT Gateways
+$ aws elbv2 describe-load-balancers              -> sin ALB
+$ aws ec2 describe-volumes --filters tag kubernetes.io/cluster/andes-eks-ormeno
+                                                 -> sin volumenes del cluster
+$ aws ec2 describe-instances --filters tag eks:cluster-name=andes-eks-ormeno
+                                                 -> sin instancias del cluster
+$ aws ecr describe-repositories                  -> sin repositorios ECR
+$ aws ec2 describe-vpcs --filters cidr=10.0.0.0/16 -> sin VPC
+$ terraform state list                           -> estado vacio: 0 recursos
+
+La cuenta Vocareum es compartida: los recursos sin los tags del cluster
+pertenecen a otros laboratorios y no se tocaron.

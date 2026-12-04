@@ -1,0 +1,9 @@
+﻿$ kubectl get nodes -o wide
+NAME                          STATUS   ROLES    VERSION               INTERNAL-IP   EXTERNAL-IP
+ip-10-0-11-34.ec2.internal    Ready    <none>   v1.37.1-eks-9adbfea   10.0.11.34    <none>
+ip-10-0-12-230.ec2.internal   Ready    <none>   v1.37.1-eks-9adbfea   10.0.12.230   <none>
+
+Etiquetas de zona:
+  ip-10-0-11-34  -> topology.kubernetes.io/zone=us-east-1a  (t3.small, subred privada)
+  ip-10-0-12-230 -> topology.kubernetes.io/zone=us-east-1b  (t3.small, subred privada)
+2/2 nodos Ready, sin IP pública, 2 AZ.

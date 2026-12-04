@@ -1,0 +1,15 @@
+﻿$ python load-test/load.py --url http://$ALB/api/products --duration 180 --workers 80
+duration=182.7s  ok=51479  errors=235  rps=281.76
+Total: 50 078 solicitudes en 3 minutos.
+
+$ kubectl get hpa -n andes-prod
+t=10s   cpu: 19%/60%     REPLICAS 2
+t=23s   cpu: 113%/60%    REPLICAS 2
+t=36s   cpu: 151%/60%    REPLICAS 4
+t=61s   cpu: 130%/60%    REPLICAS 5
+t=76s   cpu: 120%/60%    REPLICAS 5
+...     al terminar la carga, el HPA volvio a 2 replicas.
+
+$ kubectl top pods -n andes-prod
+api-...  120m  |  api-...  118m  |  api-...  121m  |  api-...  119m
+HPA: min=2, max=6, CPU objetivo=60%.

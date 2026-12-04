@@ -1,0 +1,31 @@
+﻿===== fase3-addons =====
+Fecha: 2026-12-03 19:10:26 -05:00
+NAME                                            READY   STATUS    RESTARTS   AGE     IP            NODE                          NOMINATED NODE   READINESS GATES
+aws-load-balancer-controller-7fbc74fd46-vbw2b   1/1     Running   0          6m33s   10.0.12.186   ip-10-0-12-230.ec2.internal   <none>           <none>
+aws-load-balancer-controller-7fbc74fd46-xc6qz   1/1     Running   0          6m33s   10.0.11.227   ip-10-0-11-34.ec2.internal    <none>           <none>
+aws-node-8w2m2                                  2/2     Running   0          9m24s   10.0.12.230   ip-10-0-12-230.ec2.internal   <none>           <none>
+aws-node-hc4sj                                  2/2     Running   0          9m20s   10.0.11.34    ip-10-0-11-34.ec2.internal    <none>           <none>
+coredns-5cc864d5d8-dtdsf                        1/1     Running   0          12m     10.0.12.213   ip-10-0-12-230.ec2.internal   <none>           <none>
+coredns-5cc864d5d8-gvnkj                        1/1     Running   0          12m     10.0.12.108   ip-10-0-12-230.ec2.internal   <none>           <none>
+ebs-csi-controller-7cbd99665b-hkcb9             6/6     Running   0          5m23s   10.0.11.214   ip-10-0-11-34.ec2.internal    <none>           <none>
+ebs-csi-controller-7cbd99665b-hzhh9             6/6     Running   0          5m22s   10.0.12.251   ip-10-0-12-230.ec2.internal   <none>           <none>
+ebs-csi-node-jd2bn                              3/3     Running   0          8m29s   10.0.12.199   ip-10-0-12-230.ec2.internal   <none>           <none>
+ebs-csi-node-mc2dd                              3/3     Running   0          8m29s   10.0.11.115   ip-10-0-11-34.ec2.internal    <none>           <none>
+kube-proxy-9cnvp                                1/1     Running   0          9m20s   10.0.11.34    ip-10-0-11-34.ec2.internal    <none>           <none>
+kube-proxy-n2hln                                1/1     Running   0          9m24s   10.0.12.230   ip-10-0-12-230.ec2.internal   <none>           <none>
+metrics-server-7fd44f9d67-nfzgr                 1/1     Running   0          7m5s    10.0.11.137   ip-10-0-11-34.ec2.internal    <none>           <none>
+NAME                          CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+ip-10-0-11-34.ec2.internal    61m          3%       1079Mi          75%         
+ip-10-0-12-230.ec2.internal   68m          3%       952Mi           66%         
+NAME   PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+gp2    kubernetes.io/aws-ebs   Delete          WaitForFirstConsumer   false                  14m
+gp3    ebs.csi.aws.com         Delete          WaitForFirstConsumer   true                   4m28s
+NAME              ATTACHREQUIRED   PODINFOONMOUNT   STORAGECAPACITY   TOKENREQUESTS   REQUIRESREPUBLISH   MODES        AGE
+ebs.csi.aws.com   true             false            false             <unset>         false               Persistent   8m33s
+efs.csi.aws.com   false            false            false             <unset>         false               Persistent   14m
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+aws-load-balancer-controller   2/2     2            2           6m39s
+coredns                        2/2     2            2           12m
+ebs-csi-controller             2/2     2            2           8m34s
+metrics-server                 1/1     1            1           7m11s
+

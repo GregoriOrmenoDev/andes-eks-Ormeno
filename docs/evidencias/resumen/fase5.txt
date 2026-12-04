@@ -1,0 +1,14 @@
+﻿$ kubectl get pods -n andes-prod
+db-0                        1/1   Running
+api-...-2phq9               1/1   Running
+api-...-gr2sk               1/1   Running
+frontend-...-7cjl4          1/1   Running
+frontend-...-2xrfg          1/1   Running
+
+$ curl -X POST http://$ALB/api/products -d '{"name":"Laptop Andina","price":1999.90}'
+{"id":1,"name":"Laptop Andina","price":"1999.90","created_at":"2026-12-04T00:10:09.933Z"}
+$ curl -X POST http://$ALB/api/products -d '{"name":"Cafe de Chanchamayo","price":34.50}'
+{"id":2,"name":"Cafe de Chanchamayo","price":"34.50","created_at":"2026-12-04T00:11:10.054Z"}
+$ curl http://$ALB/api/products
+[{"id":2,"name":"Cafe de Chanchamayo","price":"34.50",...},
+ {"id":1,"name":"Laptop Andina","price":"1999.90",...}]

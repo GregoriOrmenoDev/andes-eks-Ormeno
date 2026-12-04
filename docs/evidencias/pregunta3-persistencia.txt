@@ -1,0 +1,10 @@
+﻿===== pregunta3-persistencia =====
+Fecha: 2026-12-03 19:11:15 -05:00
+Productos antes:      3 
+pod "db-0" deleted from andes-prod namespace
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+Productos despues:      3 
+NAME        STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+data-db-0   Bound    pvc-c0116480-f7cc-497e-ad45-51e6184eb44e   5Gi        RWO            gp3            <unset>                 5m32s
+

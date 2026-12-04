@@ -1,0 +1,22 @@
+﻿===== fase2-nodes =====
+Fecha: 2026-12-03 19:10:21 -05:00
+NAME                          STATUS   ROLES    AGE     VERSION               INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                        KERNEL-VERSION                            CONTAINER-RUNTIME
+ip-10-0-11-34.ec2.internal    Ready    <none>   9m15s   v1.37.1-eks-9adbfea   10.0.11.34    <none>        Amazon Linux 2023.12.20261118   6.18.62-127.179.amzn2023.x86_64 (amd64)   containerd://2.3.7+unknown
+ip-10-0-12-230.ec2.internal   Ready    <none>   9m19s   v1.37.1-eks-9adbfea   10.0.12.230   <none>        Amazon Linux 2023.12.20261118   6.18.62-127.179.amzn2023.x86_64 (amd64)   containerd://2.3.7+unknown
+NAME                          STATUS   ROLES    AGE     VERSION               LABELS
+ip-10-0-11-34.ec2.internal    Ready    <none>   9m16s   v1.37.1-eks-9adbfea   beta.kubernetes.io/arch=amd64,beta.kubernetes.io/instance-type=t3.small,beta.kubernetes.io/os=linux,eks.amazonaws.com/capacityType=ON_DEMAND,eks.amazonaws.com/nodegroup-image=ami-00975b531d8dc8286,eks.amazonaws.com/nodegroup=andes-eks-ormeno-ng,failure-domain.beta.kubernetes.io/region=us-east-1,failure-domain.beta.kubernetes.io/zone=us-east-1a,k8s.io/cloud-provider-aws=2189b663ffffb3ad793ad794d066adb7,kubernetes.io/arch=amd64,kubernetes.io/hostname=ip-10-0-11-34.ec2.internal,kubernetes.io/os=linux,node.kubernetes.io/instance-type=t3.small,role=general,topology.ebs.csi.aws.com/zone=us-east-1a,topology.k8s.aws/zone-id=use1-az4,topology.kubernetes.io/region=us-east-1,topology.kubernetes.io/zone=us-east-1a
+ip-10-0-12-230.ec2.internal   Ready    <none>   9m20s   v1.37.1-eks-9adbfea   beta.kubernetes.io/arch=amd64,beta.kubernetes.io/instance-type=t3.small,beta.kubernetes.io/os=linux,eks.amazonaws.com/capacityType=ON_DEMAND,eks.amazonaws.com/nodegroup-image=ami-00975b531d8dc8286,eks.amazonaws.com/nodegroup=andes-eks-ormeno-ng,failure-domain.beta.kubernetes.io/region=us-east-1,failure-domain.beta.kubernetes.io/zone=us-east-1b,k8s.io/cloud-provider-aws=2189b663ffffb3ad793ad794d066adb7,kubernetes.io/arch=amd64,kubernetes.io/hostname=ip-10-0-12-230.ec2.internal,kubernetes.io/os=linux,node.kubernetes.io/instance-type=t3.small,role=general,topology.ebs.csi.aws.com/zone=us-east-1b,topology.k8s.aws/zone-id=use1-az6,topology.kubernetes.io/region=us-east-1,topology.kubernetes.io/zone=us-east-1b
+
+Name:               ip-10-0-11-34.ec2.internal
+  Ready            True    Thu, 03 Dec 2026 19:07:04 -0500   Thu, 03 Dec 2026 19:01:18 -0500   KubeletReady            
+     kubelet is posting ready status
+  InternalIP:   10.0.11.34
+  Hostname:     ip-10-0-11-34.ec2.internal
+Name:               ip-10-0-12-230.ec2.internal
+  Ready            True    Thu, 03 Dec 2026 19:10:14 -0500   Thu, 03 Dec 2026 19:01:15 -0500   KubeletReady            
+     kubelet is posting ready status
+  InternalIP:   10.0.12.230
+  Hostname:     ip-10-0-12-230.ec2.internal
+
+
+

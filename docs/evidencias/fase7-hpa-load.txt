@@ -1,0 +1,201 @@
+﻿===== Fase 7: prueba de carga y HPA =====
+Fecha: 2026-12-03 19:20:44 -05:00
+URL=http://andes-alb-ormeno-1635621878.us-east-1.elb.amazonaws.com/api/products
+Duracion=180s Workers=80
+
+--- Estado inicial ---
+NAME   REFERENCE        TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 1%/60%   2         6         2          14m
+
+NAME                   READY   STATUS    RESTARTS        AGE
+api-8686ff5c79-2phq9   1/1     Running   1 (9m30s ago)   14m
+api-8686ff5c79-gr2sk   1/1     Running   1 (9m30s ago)   14m
+
+--- Iniciando generador de carga ---
+
+===== t=10s =====
+NAME   REFERENCE        TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 19%/60%   2         6         2          14m
+
+NAME                   READY   STATUS    RESTARTS        AGE
+api-8686ff5c79-2phq9   1/1     Running   1 (9m44s ago)   14m
+api-8686ff5c79-gr2sk   1/1     Running   1 (9m44s ago)   14m
+
+
+===== t=23s =====
+NAME   REFERENCE        TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 113%/60%   2         6         2          14m
+
+NAME                   READY   STATUS    RESTARTS        AGE
+api-8686ff5c79-2phq9   1/1     Running   1 (9m56s ago)   14m
+api-8686ff5c79-gr2sk   1/1     Running   1 (9m56s ago)   14m
+
+
+===== t=36s =====
+NAME   REFERENCE        TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 113%/60%   2         6         2          14m
+
+NAME                   READY   STATUS              RESTARTS      AGE
+api-8686ff5c79-2phq9   1/1     Running             1 (10m ago)   14m
+api-8686ff5c79-c77hr   0/1     ContainerCreating   0             1s
+api-8686ff5c79-ffjp6   0/1     ContainerCreating   0             1s
+api-8686ff5c79-gr2sk   1/1     Running             1 (10m ago)   14m
+
+
+===== t=49s =====
+NAME   REFERENCE        TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 117%/60%   2         6         2          14m
+
+NAME                   READY   STATUS    RESTARTS      AGE
+api-8686ff5c79-2phq9   1/1     Running   1 (10m ago)   15m
+api-8686ff5c79-c77hr   1/1     Running   0             14s
+api-8686ff5c79-ffjp6   1/1     Running   0             14s
+api-8686ff5c79-gr2sk   1/1     Running   1 (10m ago)   15m
+
+
+===== t=62s =====
+NAME   REFERENCE        TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 114%/60%   2         6         4          15m
+
+NAME                   READY   STATUS    RESTARTS      AGE
+api-8686ff5c79-2phq9   1/1     Running   1 (10m ago)   15m
+api-8686ff5c79-c77hr   1/1     Running   0             27s
+api-8686ff5c79-ffjp6   1/1     Running   0             27s
+api-8686ff5c79-gr2sk   1/1     Running   1 (10m ago)   15m
+
+
+===== t=75s =====
+NAME   REFERENCE        TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 114%/60%   2         6         4          15m
+
+NAME                   READY   STATUS    RESTARTS      AGE
+api-8686ff5c79-2phq9   1/1     Running   1 (10m ago)   15m
+api-8686ff5c79-c77hr   1/1     Running   0             40s
+api-8686ff5c79-ffjp6   1/1     Running   0             40s
+api-8686ff5c79-gr2sk   1/1     Running   1 (10m ago)   15m
+
+
+===== t=89s =====
+NAME   REFERENCE        TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 114%/60%   2         6         4          15m
+
+NAME                   READY   STATUS    RESTARTS      AGE
+api-8686ff5c79-2phq9   1/1     Running   1 (11m ago)   15m
+api-8686ff5c79-c77hr   1/1     Running   0             53s
+api-8686ff5c79-ffjp6   1/1     Running   0             53s
+api-8686ff5c79-gr2sk   1/1     Running   1 (11m ago)   15m
+
+
+===== t=102s =====
+NAME   REFERENCE        TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 86%/60%   2         6         4          15m
+
+NAME                   READY   STATUS    RESTARTS      AGE
+api-8686ff5c79-2phq9   1/1     Running   1 (11m ago)   15m
+api-8686ff5c79-c77hr   1/1     Running   0             66s
+api-8686ff5c79-ffjp6   1/1     Running   0             66s
+api-8686ff5c79-gr2sk   1/1     Running   1 (11m ago)   15m
+
+
+===== t=115s =====
+NAME   REFERENCE        TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 81%/60%   2         6         4          16m
+
+NAME                   READY   STATUS    RESTARTS      AGE
+api-8686ff5c79-2phq9   1/1     Running   1 (11m ago)   16m
+api-8686ff5c79-c77hr   1/1     Running   0             79s
+api-8686ff5c79-ffjp6   1/1     Running   0             79s
+api-8686ff5c79-gr2sk   1/1     Running   1 (11m ago)   16m
+
+
+===== t=128s =====
+NAME   REFERENCE        TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 68%/60%   2         6         4          16m
+
+NAME                   READY   STATUS    RESTARTS      AGE
+api-8686ff5c79-2phq9   1/1     Running   1 (11m ago)   16m
+api-8686ff5c79-c77hr   1/1     Running   0             92s
+api-8686ff5c79-ffjp6   1/1     Running   0             92s
+api-8686ff5c79-gr2sk   1/1     Running   1 (11m ago)   16m
+api-8686ff5c79-hpqpb   0/1     Running   0             7s
+
+
+===== t=141s =====
+NAME   REFERENCE        TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 70%/60%   2         6         5          16m
+
+NAME                   READY   STATUS    RESTARTS      AGE
+api-8686ff5c79-2phq9   1/1     Running   1 (11m ago)   16m
+api-8686ff5c79-c77hr   1/1     Running   0             105s
+api-8686ff5c79-ffjp6   1/1     Running   0             105s
+api-8686ff5c79-gr2sk   1/1     Running   1 (11m ago)   16m
+api-8686ff5c79-hpqpb   1/1     Running   0             20s
+
+
+===== t=154s =====
+NAME   REFERENCE        TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 68%/60%   2         6         5          16m
+
+NAME                   READY   STATUS    RESTARTS      AGE
+api-8686ff5c79-2phq9   1/1     Running   1 (12m ago)   16m
+api-8686ff5c79-c77hr   1/1     Running   0             118s
+api-8686ff5c79-ffjp6   1/1     Running   0             118s
+api-8686ff5c79-gr2sk   1/1     Running   1 (12m ago)   16m
+api-8686ff5c79-hpqpb   1/1     Running   0             33s
+
+
+===== t=167s =====
+NAME   REFERENCE        TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 43%/60%   2         6         5          16m
+
+NAME                   READY   STATUS    RESTARTS      AGE
+api-8686ff5c79-2phq9   1/1     Running   1 (12m ago)   17m
+api-8686ff5c79-c77hr   1/1     Running   0             2m11s
+api-8686ff5c79-ffjp6   1/1     Running   0             2m11s
+api-8686ff5c79-gr2sk   1/1     Running   1 (12m ago)   17m
+api-8686ff5c79-hpqpb   1/1     Running   0             46s
+
+
+===== t=180s =====
+NAME   REFERENCE        TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 43%/60%   2         6         5          17m
+
+NAME                   READY   STATUS    RESTARTS      AGE
+api-8686ff5c79-2phq9   1/1     Running   1 (12m ago)   17m
+api-8686ff5c79-c77hr   1/1     Running   0             2m25s
+api-8686ff5c79-ffjp6   1/1     Running   0             2m25s
+api-8686ff5c79-gr2sk   1/1     Running   1 (12m ago)   17m
+api-8686ff5c79-hpqpb   1/1     Running   0             60s
+
+
+===== t=193s =====
+NAME   REFERENCE        TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 62%/60%   2         6         5          17m
+
+NAME                   READY   STATUS    RESTARTS      AGE
+api-8686ff5c79-2phq9   1/1     Running   1 (12m ago)   17m
+api-8686ff5c79-c77hr   1/1     Running   0             2m38s
+api-8686ff5c79-ffjp6   1/1     Running   0             2m38s
+api-8686ff5c79-gr2sk   1/1     Running   1 (12m ago)   17m
+api-8686ff5c79-hpqpb   1/1     Running   0             73s
+
+--- Fin de la carga ---
+Resultado del generador:
+Cargando http://andes-alb-ormeno-1635621878.us-east-1.elb.amazonaws.com/api/products durante 180s con 80 hilos...
+duration=184.9s ok=50078 errors=447 rps=270.89
+
+
+--- Estado final ---
+NAME   REFERENCE        TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 62%/60%   2         6         5          17m
+
+NAME                        CPU(cores)   MEMORY(bytes)   
+api-8686ff5c79-2phq9        50m          26Mi            
+api-8686ff5c79-c77hr        49m          26Mi            
+api-8686ff5c79-ffjp6        44m          26Mi            
+api-8686ff5c79-gr2sk        54m          26Mi            
+api-8686ff5c79-hpqpb        72m          25Mi            
+db-0                        72m          41Mi            
+frontend-66685cb7cf-2xrfg   1m           2Mi             
+frontend-66685cb7cf-7cjl4   1m           2Mi             
+

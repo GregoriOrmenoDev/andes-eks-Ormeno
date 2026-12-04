@@ -2,7 +2,7 @@ param(
   [string]$RepoRoot = (Resolve-Path "$PSScriptRoot\..").Path
 )
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 $outDir = Join-Path $RepoRoot "docs\evidencias"
 $edge = @(
   "$env:ProgramFiles (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -47,7 +47,7 @@ pre{font-family:Consolas,'Courier New',monospace;font-size:16px;line-height:21px
   $tmpHtml = Join-Path $env:TEMP "evidencia-$name.html"
   Set-Content -Path $tmpHtml -Value $html -Encoding utf8
   $png = Join-Path $outDir "$name.png"
-  & $edge --headless=new --disable-gpu --hide-scrollbars --window-size=1600,$height --screenshot="$png" "file:///$($tmpHtml.Replace('\','/'))" 2>$null | Out-Null
+  & $edge --headless --disable-gpu --hide-scrollbars --window-size=1600,$height --screenshot="$png" "file:///$($tmpHtml.Replace('\','/'))" 2>&1 | Out-Null
   if (Test-Path $png) { Write-Host "[png] $name ($([Math]::Round((Get-Item $png).Length/1kb)) KB)" }
   else { Write-Host "[err] $name" }
 }

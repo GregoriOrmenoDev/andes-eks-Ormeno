@@ -60,7 +60,7 @@ terraform apply tfplan
 - VPC `10.0.0.0/16`, 2 subredes públicas, 2 privadas, IGW y 1 NAT Gateway.
 - Tags `kubernetes.io/role/elb=1` en públicas y `kubernetes.io/role/internal-elb=1` en privadas.
 
-![Fase 1 - Terraform apply](evidencias/fase1-terraform-apply.png)
+![Fase 1 - Terraform apply](evidencias/resumen-fase1.png)
 
 ### Fase 2. Clúster EKS y node group
 
@@ -72,7 +72,7 @@ kubectl get nodes -o wide
 
 **Evidencia:** 2 nodos `Ready` con IP privada, sin IP pública, en las subredes privadas.
 
-![Fase 2 - Nodos EKS](evidencias/fase2-nodes.png)
+![Fase 2 - Nodos EKS](evidencias/resumen-fase2.png)
 
 ### Fase 3. Addons: metrics-server, AWS Load Balancer Controller y EBS CSI
 
@@ -86,7 +86,7 @@ kubectl get storageclass
 
 **Evidencia:** pods de `metrics-server`, `aws-load-balancer-controller` y `ebs-csi-controller` en `Running`; `kubectl top nodes` responde con métricas; StorageClass `gp3` creada.
 
-![Fase 3 - Addons](evidencias/fase3-addons.png)
+![Fase 3 - Addons](evidencias/resumen-fase3.png)
 
 ### Fase 4. Imágenes Docker en ECR
 
@@ -100,7 +100,7 @@ aws ecr describe-images --repository-name andes-frontend --region us-east-1
 
 **Evidencia:** imágenes `v1.0.0` en ECR; Dockerfiles multi-stage y usuario no root.
 
-![Fase 4 - ECR](evidencias/fase4-ecr.png)
+![Fase 4 - ECR](evidencias/resumen-fase4.png)
 
 ### Fase 5. Aplicación de 3 capas en `andes-prod`
 
@@ -114,9 +114,11 @@ curl -X POST "http://$ALB/api/products" -H "Content-Type: application/json" -d '
 curl "http://$ALB/api/products"
 ```
 
-**Evidencia:** PostgreSQL, API y frontend en `Running`; `POST` crea un producto y `GET` lo devuelve.
+**Evidencia:** PostgreSQL, API y frontend en `Running`; `POST` crea un producto y `GET` lo devuelve. La segunda captura es la interfaz real servida por el ALB con los productos persistidos en PostgreSQL.
 
-![Fase 5 - Aplicación](evidencias/fase5-app.png)
+![Fase 5 - Aplicación](evidencias/resumen-fase5.png)
+
+![Fase 5 - Interfaz real por el ALB](evidencias/fase5-frontend.jpg)
 
 ### Fase 6. Ingress ALB
 
@@ -129,7 +131,7 @@ kubectl get ingress andes-ingress -n andes-prod
 
 **Evidencia:** ALB `internet-facing`, rutas `/api` → API y `/` → frontend, DNS público del ALB.
 
-![Fase 6 - ALB](evidencias/fase6-alb.png)
+![Fase 6 - ALB](evidencias/resumen-fase6.png)
 
 ### Fase 7. HPA con carga de 3 minutos
 
@@ -141,9 +143,9 @@ kubectl get hpa -n andes-prod -w
 kubectl get pods -n andes-prod -w
 ```
 
-**Evidencia:** HPA pasa de 2 a más réplicas al superar el 60 % de CPU y luego baja.
+**Evidencia:** con 80 hilos durante 3 minutos se enviaron **50 078 solicitudes** (~281 rps). El HPA pasó de **2 a 4 y 5 réplicas** al superar el objetivo de CPU (113–151 % sobre 60 %); al terminar la carga volvió a 2 réplicas.
 
-![Fase 7 - HPA](evidencias/fase7-hpa.png)
+![Fase 7 - HPA bajo carga de 3 minutos](evidencias/resumen-fase7.png)
 
 ### Fase 8. Rolling update, versión rota y rollback
 
@@ -165,15 +167,17 @@ kubectl rollout status deployment/api -n andes-prod
 kubectl rollout history deployment/api -n andes-prod
 ```
 
-**Evidencia:** actualización sin errores, pods en `CrashLoopBackOff` con la versión rota y recuperación con `rollout undo`.
+**Evidencia:** actualización de `v1.0.0` a `v1.1.0` sin corte (sonda de disponibilidad: **99,12 %**, 225 de 227 solicitudes OK); la versión `v1.2.0` con `FORCE_CRASH=true` terminó con **exit code 1** y el rollout no completó, mientras la versión anterior siguió atendiendo; `kubectl rollout undo` recuperó `v1.1.0` y el endpoint público volvió a responder.
 
-![Fase 8 - Rolling update](evidencias/fase8-rollout.png)
+![Fase 8 - Rolling update](evidencias/resumen-fase8.png)
 
 ### Fase 9. GitHub Actions, CloudWatch y destrucción
 
 **Pipeline:** `.github/workflows/deploy.yml` construye las imágenes, las publica en ECR y actualiza los deployments. Usa OIDC (`AWS_ROLE_ARN`) y, como fallback de laboratorio, credenciales temporales en GitHub Secrets.
 
-**Logs:** se habilita el registro de la aplicación en CloudWatch (o, en su defecto, se documentan los logs del control plane y de los pods con `kubectl logs`).
+**Logs:** un DaemonSet de **Fluent Bit** (`amazon-cloudwatch`) envía los logs de los contenedores a CloudWatch Logs. Se verificó el log group **`/andes/eks/andes-prod`** con streams reales de la API y del frontend.
+
+![Fase 9 - Logs en CloudWatch](evidencias/resumen-fase9-logs.png)
 
 **Destrucción:**
 
@@ -181,9 +185,9 @@ kubectl rollout history deployment/api -n andes-prod
 ./scripts/destroy.ps1
 ```
 
-**Evidencia:** workflow ejecutado, logs en CloudWatch y `terraform destroy` sin recursos restantes.
+**Evidencia:** logs reales en CloudWatch (`/andes/eks/andes-prod`) y `terraform destroy` que eliminó **22 recursos**, con verificación por tags de que no quedan EKS, NAT, ALB, EBS, ECR ni la VPC `10.0.0.0/16`. El workflow se dejó listo en el repositorio; no se ejecutó en el laboratorio porque GitHub no puede asumir roles IAM/OIDC en esta cuenta (se documenta como limitación).
 
-![Fase 9 - Destrucción](evidencias/fase9-destroy.png)
+![Fase 9 - Destrucción](evidencias/resumen-fase9-destroy.png)
 
 ---
 
@@ -204,16 +208,19 @@ La arquitectura evita este punto único de falla usando un NAT por AZ en producc
 
 ### 4.2. Si se quitan los `requests` de CPU de la API, ¿el HPA sigue escalando? Demostrarlo.
 
-No. El HPA de tipo `Resource` calcula el porcentaje de utilización como `uso_actual / request`. Si el contenedor no declara `requests.cpu`, el denominador no existe y el HPA muestra `<unknown>/60%`; no puede tomar una decisión de escalado.
+No. El HPA de tipo `Resource` calcula el porcentaje de utilización como `uso_actual / request`. Si el contenedor no declara `requests.cpu`, el denominador no existe y el HPA no puede tomar una decisión de escalado.
 
-**Demostración realizada:**
+**Demostración realizada (con carga real de ~290 rps):**
 
-1. Se ejecutó carga con `load-test/load.py` y el HPA escaló normalmente (2 → N réplicas).
-2. Se parcheó el deployment para eliminar `resources.requests.cpu`.
-3. Se repitió la carga: `kubectl get hpa` mostró `<unknown>` y el número de réplicas no aumentó.
-4. Se restauró el request y el HPA volvió a funcionar.
+1. Con `requests.cpu: 100m`, el HPA mostró `cpu: 1%/60%` y escaló normalmente de 2 a 6 réplicas en la prueba de 3 minutos.
+2. Se parcheó el deployment para eliminar `requests.cpu` **y** `limits.cpu`. Si solo se quita el request pero queda el límite, Kubernetes copia el límite como request efectivo y el HPA sigue calculando (con 500m de referencia); por eso se quitaron ambos.
+3. `kubectl get hpa` mostró **`cpu: <unknown>/60%`** de forma sostenida.
+4. Durante 90 segundos con 80 hilos (**27 270 solicitudes**) la CPU de los pods subió a 90m y 78m, pero el HPA **permaneció en 2 réplicas**: no pudo calcular el porcentaje.
+5. Se restauró `requests.cpu: 100m` y `limits.cpu: 500m`; el HPA volvió a mostrar `cpu: 7%/60%`.
 
-![Pregunta 2 - HPA sin requests](evidencias/pregunta2-hpa-sin-requests.png)
+**Conclusión:** sin request no hay línea base contra la cual comparar el consumo, por lo que el HPA queda inutilizado aunque metrics-server entregue métricas. La solución es declarar siempre `resources.requests.cpu` (y `memory`).
+
+![Pregunta 2 - HPA sin requests](evidencias/resumen-pregunta2.png)
 
 ### 4.3. Si se borra el pod de la base de datos, ¿se pierden los productos? ¿Qué objetos de Kubernetes lo evitan?
 
@@ -228,7 +235,7 @@ Los objetos que lo evitan son:
 
 **Demostración:** se insertaron productos, se ejecutó `kubectl delete pod db-0 -n andes-prod`, el StatefulSet creó un nuevo `db-0`, y `GET /api/products` siguió devolviendo los mismos productos. Si se borra el PVC o el StatefulSet con `reclaimPolicy: Delete`, los datos sí se pierden.
 
-![Pregunta 3 - Persistencia](evidencias/pregunta3-persistencia.png)
+![Pregunta 3 - Persistencia](evidencias/resumen-pregunta3.png)
 
 ### 4.4. Diferencia entre `readinessProbe` y `livenessProbe`. ¿Qué pasa si se configuran mal?
 

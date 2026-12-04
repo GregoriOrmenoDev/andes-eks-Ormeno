@@ -41,6 +41,21 @@ flowchart LR
     CSI[EBS CSI Driver] --> EBS
 ```
 
+## Resultados obtenidos
+
+| Métrica | Resultado |
+|---|---|
+| Recursos Terraform | **22 creados** y **22 destruidos** (`terraform state list` vacío) |
+| Nodos EKS | 2 × `t3.small` `Ready`, zonas `us-east-1a` y `us-east-1b`, sin IP pública |
+| Prueba de carga | **50 078 solicitudes** en 3 min (~281 rps), 80 hilos |
+| HPA | 2 → 4/5 réplicas al superar 60 % de CPU; volvió a 2 al terminar |
+| Rolling update | `v1.0.0` → `v1.1.0` con **99,12 %** de disponibilidad (225/227) |
+| Versión rota | `v1.2.0` con `FORCE_CRASH=true`: exit code 1, rollout sin completar, `v1.1.0` siguió activo |
+| Rollback | `kubectl rollout undo` → `{"version":"v1.1.0"}` |
+| Persistencia | `db-0` borrado y recreado; 3 productos conservados (PVC 5 Gi `gp3`) |
+| Logs | CloudWatch `/andes/eks/andes-prod` con streams reales de API y frontend |
+| Informe | `docs/informe.pdf` de **10 páginas** (límite 12) |
+
 ## Stack
 
 | Capa | Tecnología |
@@ -196,16 +211,16 @@ Elimina el namespace (y con él el ALB y el volumen EBS) y luego ejecuta `terraf
 | 6. ALB | URL del ALB + `kubectl describe ingress -n andes-prod` |
 | 7. HPA | `kubectl get hpa -w` durante la carga |
 | 8. Rolling update | `kubectl rollout status` + pods fallando + `rollout undo` |
-| 9. CI/CD y destroy | Ejecución del workflow + `terraform destroy` + consola vacía |
+| 9. CI/CD y destroy | Workflow listo (no ejecutado por restricción IAM/OIDC del laboratorio) + logs CloudWatch + `terraform destroy` verificado |
 
-Las capturas se guardan en `docs/evidencias/` y se referencian en el informe `docs/informe.pdf`.
+Las capturas completas están en `docs/evidencias/*.png` y los resúmenes usados en el PDF en `docs/evidencias/resumen-*.png`. El informe final es **`docs/informe.pdf`** (10 páginas).
 
 ## Preguntas de comprensión
 
 Las respuestas completas están en `docs/informe.md` (sección **Preguntas de comprensión**). Resumen:
 
 1. Los nodos en subredes privadas no tienen IP pública; el NAT Gateway les da salida a Internet para descargar imágenes y actualizaciones. Si se elimina el NAT con el clúster activo, los nodos pierden esa salida y fallan los pulls de imágenes, las actualizaciones y el acceso a APIs externas.
-2. Si se quitan los `requests` de CPU de la API, el HPA no puede calcular el porcentaje de utilización y muestra `<unknown>`; por lo tanto, no escala. Se demostró con carga y se restauraron los requests.
+2. Si se quitan los `requests` de CPU de la API, el HPA no puede calcular el porcentaje de utilización y queda en `<unknown>/60%`; por lo tanto, no escala aunque haya carga. Ojo: si solo se quita el request pero se deja el límite, Kubernetes usa el límite como request efectivo. Se demostró quitando ambos con 27 270 solicitudes y 2 réplicas fijas, y se restauraron los requests.
 3. Al borrar el pod de PostgreSQL, el StatefulSet lo recrea y el PVC mantiene los datos. Lo evitan el StatefulSet, el PVC y el volumen EBS; borrar el PVC o el StatefulSet sí puede perder los datos.
 4. `readinessProbe` decide si el pod recibe tráfico; `livenessProbe` decide si el contenedor se reinicia. Una readiness agresiva saca pods sanos del Service (503); una liveness mal configurada reinicia pods en bucle.
 5. IRSA/Pod Identity usa OIDC para dar credenciales temporales y de mínimo privilegio a cada ServiceAccount, sin llaves fijas en el pod ni en Git. Las llaves fijas son de larga duración, difíciles de rotar y fáciles de filtrar. En este laboratorio no se pudo crear el proveedor OIDC ni roles IAM; se documenta la limitación.
@@ -214,8 +229,9 @@ Las respuestas completas están en `docs/informe.md` (sección **Preguntas de co
 ## Limitaciones conocidas
 
 - **IRSA/OIDC:** el laboratorio Vocareum no permite `iam:CreateRole` ni `iam:CreateOpenIDConnectProvider`. El workflow de GitHub Actions está escrito para OIDC, pero en el laboratorio se ejecutó una validación local con credenciales temporales. En una cuenta personal basta con crear el proveedor OIDC y el rol `github-actions-andes` y guardar su ARN en el secret `AWS_ROLE_ARN`.
-- **Pipeline:** el workflow incluye un fallback con secrets temporales (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`) para laboratorios sin OIDC. **No se suben llaves al repositorio**; solo se configuran como GitHub Secrets.
-- **Costo:** EKS y NAT Gateway generan costo por hora. El clúster se destruye al terminar la práctica.
+- **Pipeline:** el workflow incluye un fallback con secrets temporales (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`) para laboratorios sin OIDC. **No se suben llaves al repositorio**; solo se configuran como GitHub Secrets. En esta ejecución el workflow no se corrió desde GitHub por la restricción de roles IAM de la cuenta; el YAML queda listo para una cuenta personal.
+- **Costo:** EKS y NAT Gateway generan costo por hora. El clúster se destruyó al terminar la práctica el **2026-12-03 a las 20:10 (-05:00)**; la verificación por tags no encontró EKS, NAT, ALB, EBS, ECR ni la VPC.
+- **Video:** pendiente de grabación por el estudiante (guion en `docs/guion-video.md`).
 
 ## Créditos
 

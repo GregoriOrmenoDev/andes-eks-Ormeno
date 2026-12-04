@@ -1,0 +1,10 @@
+﻿Fluent Bit DaemonSet en namespace amazon-cloudwatch -> CloudWatch Logs
+$ aws logs describe-log-groups --log-group-name-prefix /andes
+/andes/eks/andes-prod
+
+$ aws logs describe-log-streams --log-group-name /andes/eks/andes-prod
+from-fluent-bit-...frontend-...log
+from-fluent-bit-...frontend-...log
+
+$ aws logs filter-log-events --log-group-name /andes/eks/andes-prod
+{"log":"... \"GET / HTTP/1.1\" 200 1572 ... \"WindowsPowerShell/5.1\" ..."}

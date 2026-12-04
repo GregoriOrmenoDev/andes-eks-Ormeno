@@ -1,0 +1,13 @@
+﻿$ terraform plan
+Plan: 22 to add, 0 to change, 0 to destroy.
+
+$ terraform apply tfplan
+Apply complete! Resources: 22 added, 0 changed, 0 destroyed.
+
+Outputs:
+cluster_name           = "andes-eks-ormeno"
+region                 = "us-east-1"
+vpc_id                 = "vpc-0240d5b17948d4ddd"
+public_subnet_ids      = ["subnet-0cd5282afd2539e61", "subnet-0e81ef194d852dca9"]
+private_subnet_ids     = ["subnet-056516186a18b24bf", "subnet-042467b43cd6f3a1e"]
+ecr_api_repository_url = "730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api"

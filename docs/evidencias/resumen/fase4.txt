@@ -1,0 +1,13 @@
+﻿$ aws ecr describe-repositories --query "repositories[].repositoryName"
+andes-frontend
+andes-api
+
+$ aws ecr describe-images --repository-name andes-api --query "imageDetails[].imageTags"
+v1.0.0   v1.1.0   v1.2.0
+
+$ aws ecr describe-images --repository-name andes-frontend --query "imageDetails[].imageTags"
+v1.0.0   v1.1.0
+
+Repositorios ECR:
+730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api
+730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-frontend

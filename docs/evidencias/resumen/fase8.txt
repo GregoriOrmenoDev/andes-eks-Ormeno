@@ -1,0 +1,20 @@
+﻿--- 0) Punto de partida: v1.0.0 ---
+deployment "api" successfully rolled out
+
+--- 1) Rolling update a v1.1.0 (maxSurge=1, maxUnavailable=0) ---
+deployment "api" successfully rolled out
+Version publica: {"version":"v1.1.0"}
+Sonda de disponibilidad: total=227 ok=225 errors=2 availability=99.12%
+
+--- 2) Version rota v1.2.0 (FORCE_CRASH=true) ---
+deployment.apps/api configured
+api-6fd85b94d7-lm7rh   false   RESTARTS 3   imagen v1.2.0
+  State: Terminated | Reason: Error | Exit Code: 1
+api-7bb58bbfd7-...     true    (v1.1.0 sigue atendiendo)
+deployment api 2/2 READY, 1 UP-TO-DATE -> el rollout NO completa
+error: timed out waiting for the condition
+
+--- 3) Rollback con kubectl rollout undo ---
+deployment.apps/api rolled back
+deployment "api" successfully rolled out
+Version publica tras rollback: {"version":"v1.1.0"}

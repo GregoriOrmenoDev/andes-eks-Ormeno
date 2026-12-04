@@ -1,0 +1,130 @@
+﻿===== Pregunta 2: HPA sin requests.cpu =====
+Fecha: 2026-12-03 19:50:41 -05:00
+Namespace: andes-prod | Deployment: api | HPA: api (min=2, max=6, CPU=60%)
+
+--- 1) Estado normal: con requests.cpu=100m ---
+{"limits":{"cpu":"500m","memory":"256Mi"},"requests":{"cpu":"100m","memory":"128Mi"}}
+
+NAME   REFERENCE        TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 1%/60%   2         6         2          44m
+
+--- 2) Se eliminan requests.cpu y limits.cpu del contenedor (patch JSON) ---
+deployment.apps/api patched
+
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+deployment "api" successfully rolled out
+
+{"limits":{"memory":"256Mi"},"requests":{"memory":"128Mi"}}
+
+--- 3) Se espera a que metrics-server y el HPA recalculen ---
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          45m
+
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          45m
+
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          45m
+
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          45m
+
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          46m
+
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          46m
+
+--- 4) Carga de 90 s con 80 hilos contra la misma API ---
+===== t=10s =====
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          46m
+
+api-65d8798d75-2hfzn   1/1   Running   0     2m8s
+api-65d8798d75-9gcp5   1/1   Running   0     2m24s
+
+===== t=23s =====
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          46m
+
+api-65d8798d75-2hfzn   1/1   Running   0     2m21s
+api-65d8798d75-9gcp5   1/1   Running   0     2m37s
+
+===== t=36s =====
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          47m
+
+api-65d8798d75-2hfzn   1/1   Running   0     2m35s
+api-65d8798d75-9gcp5   1/1   Running   0     2m51s
+
+===== t=50s =====
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          47m
+
+api-65d8798d75-2hfzn   1/1   Running   0     2m48s
+api-65d8798d75-9gcp5   1/1   Running   0     3m4s
+
+===== t=63s =====
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          47m
+
+api-65d8798d75-2hfzn   1/1   Running   0     3m1s
+api-65d8798d75-9gcp5   1/1   Running   0     3m17s
+
+===== t=76s =====
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          47m
+
+api-65d8798d75-2hfzn   1/1   Running   0     3m13s
+api-65d8798d75-9gcp5   1/1   Running   0     3m29s
+
+===== t=88s =====
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          47m
+
+api-65d8798d75-2hfzn   1/1   Running   0     3m26s
+api-65d8798d75-9gcp5   1/1   Running   0     3m42s
+
+===== t=101s =====
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          48m
+
+api-65d8798d75-2hfzn   1/1   Running   0     3m39s
+api-65d8798d75-9gcp5   1/1   Running   0     3m55s
+
+--- Resultado del generador ---
+Cargando http://andes-alb-ormeno-1635621878.us-east-1.elb.amazonaws.com/api/products durante 90s con 80 hilos...
+duration=94.3s ok=27270 errors=118 rps=289.20
+
+
+--- 5) Estado final sin requests.cpu ---
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          48m
+
+NAME                   CPU(cores)   MEMORY(bytes)   
+api-65d8798d75-2hfzn   90m          15Mi            
+api-65d8798d75-9gcp5   78m          26Mi            
+
+--- 6) Se restaura requests.cpu=100m ---
+deployment.apps/api patched
+
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+deployment "api" successfully rolled out
+
+NAME   REFERENCE        TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 7%/60%   2         6         2          49m
+

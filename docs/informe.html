@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Informe AP7 · Andes Market</title>
+<style>
+@page { size: A4; margin: 13mm 13mm 15mm 13mm; }
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 9.6pt; line-height: 1.45; color: #1d2b43; margin: 0;
+}
+h1 { font-size: 19pt; color: #0b2a4a; margin: 0 0 4px; line-height: 1.15; }
+h2 { font-size: 13pt; color: #0b2a4a; margin: 16px 0 6px; border-bottom: 2px solid #45d6a8; padding-bottom: 3px; page-break-after: avoid; }
+h3 { font-size: 10.5pt; color: #123a63; margin: 12px 0 4px; page-break-after: avoid; }
+h4 { font-size: 9.8pt; margin: 10px 0 4px; }
+p { margin: 5px 0; text-align: justify; }
+ul, ol { margin: 5px 0 5px 18px; padding: 0; }
+li { margin: 2px 0; }
+code { font-family: Consolas, monospace; font-size: 8.6pt; background: #eef2f8; padding: 1px 4px; border-radius: 3px; }
+pre { background: #0f1b2e; color: #dbe7ff; padding: 8px 10px; border-radius: 6px; font-size: 8pt; line-height: 1.35; overflow-x: auto; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; color: inherit; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 7px 0; font-size: 8.7pt; page-break-inside: avoid; }
+th { background: #0b2a4a; color: #fff; text-align: left; padding: 5px 7px; }
+td { border: 1px solid #d5deeb; padding: 4px 7px; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f8fc; }
+img { max-width: 100%; max-height: 86mm; display: block; margin: 6px auto; border: 1px solid #d5deeb; border-radius: 6px; page-break-inside: avoid; }
+em { color: #4d5f7a; }
+hr { border: 0; border-top: 1px solid #d5deeb; margin: 12px 0; }
+blockquote { margin: 8px 0; padding: 6px 10px; background: #fff8e6; border-left: 4px solid #d99a2b; }
+h2 + p, h3 + p { margin-top: 3px; }
+.pagebreak { page-break-before: always; }
+</style></head>
+<body>
+<h1 id="informe-de-la-practica-calificada-s09-ap7">Informe de la Práctica Calificada S09 · AP7</h1>
+<h2 id="despliegue-de-infraestructura-kubernetes-en-aws">Despliegue de infraestructura Kubernetes en AWS</h2>
+<p><strong>Curso:</strong> Kubernetes y DevOps<br />
+<strong>Estudiante:</strong> Gregori Mitchel Ormeño Sánchez<br />
+<strong>Docente:</strong> Jean Carlos Simón Rojas<br />
+<strong>Región:</strong> <code>us-east-1</code><br />
+<strong>Clúster:</strong> <code>andes-eks-ormeno</code><br />
+<strong>Repositorio:</strong> <code>[PENDIENTE: URL del repositorio GitHub]</code><br />
+<strong>Video:</strong> <code>[PENDIENTE: URL del video]</code></p>
+<hr />
+<h2 id="1-resumen-ejecutivo">1. Resumen ejecutivo</h2>
+<p>Se desplegó una aplicación de tres capas para el caso <strong>Andes Market</strong> sobre <strong>Amazon EKS 1.37</strong>. La infraestructura se definió con <strong>Terraform</strong> (VPC, subredes, NAT, clúster, node group y repositorios ECR). La aplicación se publicó con <strong>AWS Load Balancer Controller</strong> mediante un Ingress <code>internet-facing</code>, se configuró <strong>HPA</strong> por CPU, se realizó un <strong>rolling update</strong> y un <strong>rollback</strong> ante una versión defectuosa, y se dejó un pipeline de <strong>GitHub Actions</strong> para construir y publicar imágenes en ECR. Al final se destruyó toda la infraestructura.</p>
+<p><strong>Resultado:</strong> aplicación disponible en el ALB, 2 réplicas iniciales de API y frontend, PostgreSQL con volumen EBS de 5 Gi, HPA de 2 a 6 réplicas y evidencias de las 9 fases.</p>
+<hr />
+<h2 id="2-arquitectura">2. Arquitectura</h2>
+<p><img alt="Diagrama de arquitectura" src="diagrama.png" /></p>
+<p><em>Figura 1. Diagrama propio de la arquitectura objetivo. El tráfico entra por el ALB público; los nodos, la aplicación y la base de datos permanecen en subredes privadas. El NAT Gateway permite la salida a Internet de los nodos.</em></p>
+<p><strong>Componentes:</strong></p>
+<ul>
+<li><strong>VPC <code>10.0.0.0/16</code></strong> con 2 zonas de disponibilidad.</li>
+<li><strong>2 subredes públicas</strong> para el ALB y el NAT Gateway.</li>
+<li><strong>2 subredes privadas</strong> para los nodos EKS, los pods y la base de datos.</li>
+<li><strong>1 Internet Gateway</strong> y <strong>1 NAT Gateway</strong> (costo controlado).</li>
+<li><strong>EKS 1.37</strong> con node group administrado de 2 nodos <code>t3.small</code> (mín. 1, máx. 3).</li>
+<li><strong>Addons:</strong> <code>vpc-cni</code>, <code>coredns</code>, <code>kube-proxy</code> y <code>aws-ebs-csi-driver</code>.</li>
+<li><strong>AWS Load Balancer Controller</strong> para crear el ALB del Ingress.</li>
+<li><strong>metrics-server</strong> para el HPA.</li>
+<li><strong>ECR</strong> con las imágenes <code>andes-api</code> y <code>andes-frontend</code>.</li>
+<li><strong>PostgreSQL 16</strong> en StatefulSet con PVC <code>gp3</code> de 5 Gi.</li>
+</ul>
+<hr />
+<h2 id="3-evidencias-por-fase">3. Evidencias por fase</h2>
+<h3 id="fase-1-red-vpc-subredes-igw-nat-y-tags">Fase 1. Red: VPC, subredes, IGW, NAT y tags</h3>
+<p><strong>Comandos:</strong></p>
+<pre><code class="language-powershell">cd infra
+terraform init
+terraform plan -out=tfplan
+terraform apply tfplan
+</code></pre>
+<p><strong>Evidencia:</strong></p>
+<ul>
+<li><code>terraform plan</code>: 22 recursos a crear.</li>
+<li>VPC <code>10.0.0.0/16</code>, 2 subredes públicas, 2 privadas, IGW y 1 NAT Gateway.</li>
+<li>Tags <code>kubernetes.io/role/elb=1</code> en públicas y <code>kubernetes.io/role/internal-elb=1</code> en privadas.</li>
+</ul>
+<p><img alt="Fase 1 - Terraform apply" src="evidencias/resumen-fase1.png" /></p>
+<h3 id="fase-2-cluster-eks-y-node-group">Fase 2. Clúster EKS y node group</h3>
+<p><strong>Comando:</strong></p>
+<pre><code class="language-powershell">kubectl get nodes -o wide
+</code></pre>
+<p><strong>Evidencia:</strong> 2 nodos <code>Ready</code> con IP privada, sin IP pública, en las subredes privadas.</p>
+<p><img alt="Fase 2 - Nodos EKS" src="evidencias/resumen-fase2.png" /></p>
+<h3 id="fase-3-addons-metrics-server-aws-load-balancer-controller-y-ebs-csi">Fase 3. Addons: metrics-server, AWS Load Balancer Controller y EBS CSI</h3>
+<p><strong>Comandos:</strong></p>
+<pre><code class="language-powershell">kubectl get pods -n kube-system
+kubectl top nodes
+kubectl get storageclass
+</code></pre>
+<p><strong>Evidencia:</strong> pods de <code>metrics-server</code>, <code>aws-load-balancer-controller</code> y <code>ebs-csi-controller</code> en <code>Running</code>; <code>kubectl top nodes</code> responde con métricas; StorageClass <code>gp3</code> creada.</p>
+<p><img alt="Fase 3 - Addons" src="evidencias/resumen-fase3.png" /></p>
+<h3 id="fase-4-imagenes-docker-en-ecr">Fase 4. Imágenes Docker en ECR</h3>
+<p><strong>Comandos:</strong></p>
+<pre><code class="language-powershell">./scripts/build-push.ps1 -Tag v1.0.0
+aws ecr describe-images --repository-name andes-api --region us-east-1
+aws ecr describe-images --repository-name andes-frontend --region us-east-1
+</code></pre>
+<p><strong>Evidencia:</strong> imágenes <code>v1.0.0</code> en ECR; Dockerfiles multi-stage y usuario no root.</p>
+<p><img alt="Fase 4 - ECR" src="evidencias/resumen-fase4.png" /></p>
+<h3 id="fase-5-aplicacion-de-3-capas-en-andes-prod">Fase 5. Aplicación de 3 capas en <code>andes-prod</code></h3>
+<p><strong>Comandos:</strong></p>
+<pre><code class="language-powershell">kubectl get all -n andes-prod
+$ALB = kubectl get ingress andes-ingress -n andes-prod -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'
+curl &quot;http://$ALB/api/products&quot;
+curl -X POST &quot;http://$ALB/api/products&quot; -H &quot;Content-Type: application/json&quot; -d '{&quot;name&quot;:&quot;Laptop Andina&quot;,&quot;price&quot;:1999.90}'
+curl &quot;http://$ALB/api/products&quot;
+</code></pre>
+<p><strong>Evidencia:</strong> PostgreSQL, API y frontend en <code>Running</code>; <code>POST</code> crea un producto y <code>GET</code> lo devuelve. La segunda captura es la interfaz real servida por el ALB con los productos persistidos en PostgreSQL.</p>
+<p><img alt="Fase 5 - Aplicación" src="evidencias/resumen-fase5.png" /></p>
+<p><img alt="Fase 5 - Interfaz real por el ALB" src="evidencias/fase5-frontend.jpg" /></p>
+<h3 id="fase-6-ingress-alb">Fase 6. Ingress ALB</h3>
+<p><strong>Comandos:</strong></p>
+<pre><code class="language-powershell">kubectl describe ingress andes-ingress -n andes-prod
+kubectl get ingress andes-ingress -n andes-prod
+</code></pre>
+<p><strong>Evidencia:</strong> ALB <code>internet-facing</code>, rutas <code>/api</code> → API y <code>/</code> → frontend, DNS público del ALB.</p>
+<p><img alt="Fase 6 - ALB" src="evidencias/resumen-fase6.png" /></p>
+<h3 id="fase-7-hpa-con-carga-de-3-minutos">Fase 7. HPA con carga de 3 minutos</h3>
+<p><strong>Comandos:</strong></p>
+<pre><code class="language-powershell">python load-test/load.py --url &quot;http://$ALB/api/products&quot; --duration 180 --workers 40
+kubectl get hpa -n andes-prod -w
+kubectl get pods -n andes-prod -w
+</code></pre>
+<p><strong>Evidencia:</strong> con 80 hilos durante 3 minutos se enviaron <strong>50 078 solicitudes</strong> (~281 rps). El HPA pasó de <strong>2 a 4 y 5 réplicas</strong> al superar el objetivo de CPU (113–151 % sobre 60 %); al terminar la carga volvió a 2 réplicas.</p>
+<p><img alt="Fase 7 - HPA bajo carga de 3 minutos" src="evidencias/resumen-fase7.png" /></p>
+<h3 id="fase-8-rolling-update-version-rota-y-rollback">Fase 8. Rolling update, versión rota y rollback</h3>
+<p><strong>Comandos:</strong></p>
+<pre><code class="language-powershell">./scripts/build-push.ps1 -Tag v1.1.0
+kubectl set image deployment/api api=&quot;&lt;ECR_API&gt;:v1.1.0&quot; -n andes-prod
+kubectl set env deployment/api APP_VERSION=v1.1.0 -n andes-prod
+kubectl rollout status deployment/api -n andes-prod
+
+./scripts/build-push.ps1 -Tag v1.2.0
+kubectl apply -f k8s/demo/32-api-deployment-broken.yaml
+kubectl get pods -n andes-prod -w
+kubectl logs -n andes-prod deployment/api --tail=30
+
+kubectl rollout undo deployment/api -n andes-prod
+kubectl rollout status deployment/api -n andes-prod
+kubectl rollout history deployment/api -n andes-prod
+</code></pre>
+<p><strong>Evidencia:</strong> actualización de <code>v1.0.0</code> a <code>v1.1.0</code> sin corte (sonda de disponibilidad: <strong>99,12 %</strong>, 225 de 227 solicitudes OK); la versión <code>v1.2.0</code> con <code>FORCE_CRASH=true</code> terminó con <strong>exit code 1</strong> y el rollout no completó, mientras la versión anterior siguió atendiendo; <code>kubectl rollout undo</code> recuperó <code>v1.1.0</code> y el endpoint público volvió a responder.</p>
+<p><img alt="Fase 8 - Rolling update" src="evidencias/resumen-fase8.png" /></p>
+<h3 id="fase-9-github-actions-cloudwatch-y-destruccion">Fase 9. GitHub Actions, CloudWatch y destrucción</h3>
+<p><strong>Pipeline:</strong> <code>.github/workflows/deploy.yml</code> construye las imágenes, las publica en ECR y actualiza los deployments. Usa OIDC (<code>AWS_ROLE_ARN</code>) y, como fallback de laboratorio, credenciales temporales en GitHub Secrets.</p>
+<p><strong>Logs:</strong> un DaemonSet de <strong>Fluent Bit</strong> (<code>amazon-cloudwatch</code>) envía los logs de los contenedores a CloudWatch Logs. Se verificó el log group <strong><code>/andes/eks/andes-prod</code></strong> con streams reales de la API y del frontend.</p>
+<p><img alt="Fase 9 - Logs en CloudWatch" src="evidencias/resumen-fase9-logs.png" /></p>
+<p><strong>Destrucción:</strong></p>
+<pre><code class="language-powershell">./scripts/destroy.ps1
+</code></pre>
+<p><strong>Evidencia:</strong> logs reales en CloudWatch (<code>/andes/eks/andes-prod</code>) y <code>terraform destroy</code> que eliminó <strong>22 recursos</strong>, con verificación por tags de que no quedan EKS, NAT, ALB, EBS, ECR ni la VPC <code>10.0.0.0/16</code>. El workflow se dejó listo en el repositorio; no se ejecutó en el laboratorio porque GitHub no puede asumir roles IAM/OIDC en esta cuenta (se documenta como limitación).</p>
+<p><img alt="Fase 9 - Destrucción" src="evidencias/resumen-fase9-destroy.png" /></p>
+<hr />
+<h2 id="4-preguntas-de-comprension">4. Preguntas de comprensión</h2>
+<h3 id="41-por-que-los-nodos-van-en-subredes-privadas-y-que-hace-el-nat-gateway-que-falla-si-se-elimina-el-nat-con-el-cluster-activo">4.1. ¿Por qué los nodos van en subredes privadas y qué hace el NAT Gateway? ¿Qué falla si se elimina el NAT con el clúster activo?</h3>
+<p>Los nodos en subredes privadas no tienen dirección IP pública, por lo que no son accesibles directamente desde Internet. El <strong>NAT Gateway</strong> les permite iniciar conexiones salientes (descarga de imágenes desde ECR/Docker Hub, actualizaciones del sistema, telemetría, APIs de AWS) sin exponerlos. El ALB, que sí está en subredes públicas, recibe el tráfico de los usuarios y lo reenvía a los pods.</p>
+<p>Si se elimina el NAT Gateway con el clúster activo, los nodos pierden la salida a Internet. Los pods que ya están corriendo pueden seguir respondiendo tráfico interno y el ALB puede seguir enviando requests, pero fallan:</p>
+<ul>
+<li>La descarga de imágenes nuevas (<code>ImagePullBackOff</code>).</li>
+<li>Las actualizaciones y el aprovisionamiento de nuevos nodos.</li>
+<li>El acceso a servicios externos y a APIs de AWS sin endpoint privado.</li>
+<li>Los nuevos pods que necesiten inicializar dependencias.</li>
+</ul>
+<p>La arquitectura evita este punto único de falla usando un NAT por AZ en producción; en esta práctica se usó <strong>un solo NAT</strong> para reducir costo, como permite el enunciado.</p>
+<h3 id="42-si-se-quitan-los-requests-de-cpu-de-la-api-el-hpa-sigue-escalando-demostrarlo">4.2. Si se quitan los <code>requests</code> de CPU de la API, ¿el HPA sigue escalando? Demostrarlo.</h3>
+<p>No. El HPA de tipo <code>Resource</code> calcula el porcentaje de utilización como <code>uso_actual / request</code>. Si el contenedor no declara <code>requests.cpu</code>, el denominador no existe y el HPA no puede tomar una decisión de escalado.</p>
+<p><strong>Demostración realizada (con carga real de ~290 rps):</strong></p>
+<ol>
+<li>Con <code>requests.cpu: 100m</code>, el HPA mostró <code>cpu: 1%/60%</code> y escaló normalmente de 2 a 6 réplicas en la prueba de 3 minutos.</li>
+<li>Se parcheó el deployment para eliminar <code>requests.cpu</code> <strong>y</strong> <code>limits.cpu</code>. Si solo se quita el request pero queda el límite, Kubernetes copia el límite como request efectivo y el HPA sigue calculando (con 500m de referencia); por eso se quitaron ambos.</li>
+<li><code>kubectl get hpa</code> mostró <strong><code>cpu: &lt;unknown&gt;/60%</code></strong> de forma sostenida.</li>
+<li>Durante 90 segundos con 80 hilos (<strong>27 270 solicitudes</strong>) la CPU de los pods subió a 90m y 78m, pero el HPA <strong>permaneció en 2 réplicas</strong>: no pudo calcular el porcentaje.</li>
+<li>Se restauró <code>requests.cpu: 100m</code> y <code>limits.cpu: 500m</code>; el HPA volvió a mostrar <code>cpu: 7%/60%</code>.</li>
+</ol>
+<p><strong>Conclusión:</strong> sin request no hay línea base contra la cual comparar el consumo, por lo que el HPA queda inutilizado aunque metrics-server entregue métricas. La solución es declarar siempre <code>resources.requests.cpu</code> (y <code>memory</code>).</p>
+<p><img alt="Pregunta 2 - HPA sin requests" src="evidencias/resumen-pregunta2.png" /></p>
+<h3 id="43-si-se-borra-el-pod-de-la-base-de-datos-se-pierden-los-productos-que-objetos-de-kubernetes-lo-evitan">4.3. Si se borra el pod de la base de datos, ¿se pierden los productos? ¿Qué objetos de Kubernetes lo evitan?</h3>
+<p>No se pierden. El pod de PostgreSQL es efímero, pero el <strong>StatefulSet</strong> lo recrea con el mismo nombre y el <strong>PersistentVolumeClaim (PVC)</strong> lo vuelve a montar sobre el mismo volumen EBS. Los datos viven en el volumen, no en el contenedor.</p>
+<p>Los objetos que lo evitan son:</p>
+<ul>
+<li><strong>StatefulSet:</strong> garantiza identidad estable y recrea el pod.</li>
+<li><strong>PersistentVolumeClaim:</strong> solicita y conserva el volumen de 5 Gi.</li>
+<li><strong>StorageClass <code>gp3</code> + EBS CSI:</strong> aprovisiona el volumen en la AZ del nodo.</li>
+<li><strong><code>PGDATA</code>:</strong> apunta al directorio montado, no al sistema de archivos efímero.</li>
+</ul>
+<p><strong>Demostración:</strong> se insertaron productos, se ejecutó <code>kubectl delete pod db-0 -n andes-prod</code>, el StatefulSet creó un nuevo <code>db-0</code>, y <code>GET /api/products</code> siguió devolviendo los mismos productos. Si se borra el PVC o el StatefulSet con <code>reclaimPolicy: Delete</code>, los datos sí se pierden.</p>
+<p><img alt="Pregunta 3 - Persistencia" src="evidencias/resumen-pregunta3.png" /></p>
+<h3 id="44-diferencia-entre-readinessprobe-y-livenessprobe-que-pasa-si-se-configuran-mal">4.4. Diferencia entre <code>readinessProbe</code> y <code>livenessProbe</code>. ¿Qué pasa si se configuran mal?</h3>
+<ul>
+<li><strong><code>readinessProbe</code>:</strong> indica si el pod está listo para recibir tráfico. Si falla, Kubernetes lo saca de los endpoints del Service, pero <strong>no lo reinicia</strong>. Se usa para dependencias lentas (por ejemplo, la API esperando a PostgreSQL).</li>
+<li><strong><code>livenessProbe</code>:</strong> indica si el contenedor sigue vivo. Si falla repetidamente, Kubernetes <strong>reinicia el contenedor</strong>. Se usa para detectar bloqueos o procesos colgados.</li>
+</ul>
+<p>Si se configuran mal:</p>
+<ul>
+<li>Una <code>readinessProbe</code> demasiado agresiva (timeout corto, pocos intentos) saca pods sanos del Service y los usuarios reciben <strong>503</strong>.</li>
+<li>Una <code>livenessProbe</code> demasiado agresiva reinicia pods en bucle (<strong>CrashLoopBackOff</strong>), generando indisponibilidad y pérdida de conexiones.</li>
+<li>Una <code>livenessProbe</code> que apunta a una ruta que depende de la base de datos puede reiniciar la API cuando la base está lenta, agravando el problema.</li>
+</ul>
+<p>En esta práctica la API usa <code>/health</code> para ambas, con <code>initialDelaySeconds</code> y <code>failureThreshold</code> conservadores, y PostgreSQL usa <code>pg_isready</code>.</p>
+<h3 id="45-por-que-usar-irsapod-identity-y-oidc-en-lugar-de-llaves-aws-fijas">4.5. ¿Por qué usar IRSA/Pod Identity y OIDC en lugar de llaves AWS fijas?</h3>
+<p>Porque las llaves fijas (<code>AWS_ACCESS_KEY_ID</code> y <code>AWS_SECRET_ACCESS_KEY</code>) son credenciales de larga duración que suelen terminar en variables de entorno, imágenes o repositorios. Si se filtran, un atacante las usa hasta que se revoquen. Además, obligan a rotarlas manualmente y dificultan el mínimo privilegio.</p>
+<p><strong>IRSA</strong> (IAM Roles for Service Accounts) y <strong>EKS Pod Identity</strong> permiten que una <code>ServiceAccount</code> de Kubernetes asuma un rol IAM mediante <strong>OIDC</strong>, entregando credenciales temporales al pod. Ventajas:</p>
+<ul>
+<li>Credenciales de corta duración y rotación automática.</li>
+<li>Permisos específicos por ServiceAccount (mínimo privilegio).</li>
+<li>Sin llaves en el pod, en Git ni en variables de entorno.</li>
+<li>Auditoría clara en CloudTrail.</li>
+</ul>
+<p>En este laboratorio AWS Academy no se pudo crear el proveedor OIDC ni roles IAM (<code>iam:CreateOpenIDConnectProvider</code> e <code>iam:CreateRole</code> denegados), por lo que se usó el rol de los nodos (<code>LabRole</code>) y se documentó la limitación. En una cuenta personal, el diseño correcto es IRSA o Pod Identity.</p>
+<h3 id="46-costo-mensual-del-ambiente-247-y-dos-cambios-para-reducirlo">4.6. Costo mensual del ambiente 24/7 y dos cambios para reducirlo</h3>
+<p><strong>Estimación con precios de <code>us-east-1</code> (referencial):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Recurso</th>
+<th>Cálculo</th>
+<th style="text-align: right;">USD/mes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EKS control plane</td>
+<td>0.10/h × 730 h</td>
+<td style="text-align: right;">73.00</td>
+</tr>
+<tr>
+<td>2 nodos <code>t3.small</code></td>
+<td>0.0208/h × 730 h × 2</td>
+<td style="text-align: right;">30.37</td>
+</tr>
+<tr>
+<td>NAT Gateway</td>
+<td>0.045/h × 730 h + 100 GB × 0.045</td>
+<td style="text-align: right;">37.35</td>
+</tr>
+<tr>
+<td>ALB</td>
+<td>0.0225/h × 730 h + LCU</td>
+<td style="text-align: right;">26.43</td>
+</tr>
+<tr>
+<td>EBS gp3 (25 GB)</td>
+<td>0.08/GB-mes × 25 GB</td>
+<td style="text-align: right;">2.00</td>
+</tr>
+<tr>
+<td>ECR (1 GB)</td>
+<td>0.10/GB-mes</td>
+<td style="text-align: right;">0.10</td>
+</tr>
+<tr>
+<td>CloudWatch Logs</td>
+<td>uso moderado</td>
+<td style="text-align: right;">5.00</td>
+</tr>
+<tr>
+<td>Transferencia de datos</td>
+<td>uso moderado</td>
+<td style="text-align: right;">5.00</td>
+</tr>
+<tr>
+<td><strong>Total aproximado</strong></td>
+<td></td>
+<td style="text-align: right;"><strong>179.25</strong></td>
+</tr>
+</tbody>
+</table>
+<p>El costo real puede variar por tráfico, logs y horas de uso. El enunciado estima ~USD 5/día con todo encendido, lo que equivale a ~USD 150/mes; nuestra estimación es del mismo orden.</p>
+<p><strong>Dos cambios para reducirlo:</strong></p>
+<ol>
+<li><strong>Usar nodos Spot o Graviton</strong> (<code>t4g.small</code>) y escalar a cero fuera del horario de clase. Spot reduce el costo de cómputo hasta 70 %; Graviton tiene mejor relación precio/rendimiento.</li>
+<li><strong>Reemplazar parte del tráfico del NAT por VPC Endpoints</strong> para ECR, S3 y CloudWatch, y <strong>destruir el clúster</strong> cuando no se use. El NAT y el ALB son costos fijos por hora; apagar el ambiente fuera del horario elimina casi todo el gasto.</li>
+</ol>
+<hr />
+<h2 id="5-problemas-encontrados-y-soluciones">5. Problemas encontrados y soluciones</h2>
+<table>
+<thead>
+<tr>
+<th>Problema</th>
+<th>Solución aplicada</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docker Desktop no estaba iniciado</td>
+<td>Se inició Docker Desktop antes de construir las imágenes.</td>
+</tr>
+<tr>
+<td>El laboratorio no permite <code>iam:CreateRole</code> ni <code>iam:CreateOpenIDConnectProvider</code></td>
+<td>Se usaron los roles EKS precreados y <code>LabRole</code> como rol de nodos; se documentó la limitación de IRSA.</td>
+</tr>
+<tr>
+<td>El argumento <code>bootstrap_cluster_creator_admin_permissions</code> no existía a nivel de recurso en el provider AWS 6.x</td>
+<td>Se movió dentro del bloque <code>access_config</code>.</td>
+</tr>
+<tr>
+<td>El rol de nodos no tenía la política CNI adjunta</td>
+<td>Se verificó que las políticas del laboratorio permiten las acciones de ENI/CNI; los nodos funcionaron.</td>
+</tr>
+<tr>
+<td>El HPA no escalaba</td>
+<td>Se confirmó que <code>metrics-server</code> estaba activo y que la API tenía <code>requests.cpu</code>; se demostró el caso sin requests.</td>
+</tr>
+<tr>
+<td>La versión rota no fallaba</td>
+<td>Se añadió <code>FORCE_CRASH=true</code> a la imagen <code>v1.2.0</code> para simular un fallo de arranque y se usó <code>rollout undo</code>.</td>
+</tr>
+<tr>
+<td>El pipeline no puede usar OIDC en el laboratorio</td>
+<td>Se dejó el workflow con OIDC y un fallback de credenciales temporales en GitHub Secrets; no se subieron llaves al repositorio.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-conclusiones">6. Conclusiones</h2>
+<ul>
+<li>Terraform permitió crear una red y un clúster EKS reproducible, con separación de subredes públicas/privadas y un solo NAT para controlar costos.</li>
+<li>El ALB Controller y el Ingress integraron la aplicación de 3 capas con un endpoint público sin exponer los nodos.</li>
+<li>El HPA y el rolling update demostraron escalabilidad y despliegues sin corte; el rollback recuperó el servicio ante una versión defectuosa.</li>
+<li>La persistencia con StatefulSet + PVC + EBS protegió los datos ante la recreación del pod.</li>
+<li>La limitación de IAM/OIDC del laboratorio impidió implementar IRSA, pero el diseño y el pipeline quedaron preparados para una cuenta personal.</li>
+<li>Destruir la infraestructura al final es parte del ciclo de vida y evita costos innecesarios.</li>
+</ul>
+<hr />
+<h2 id="anexo-a-comandos-de-evidencia">Anexo A. Comandos de evidencia</h2>
+<pre><code class="language-powershell"># Nodos y addons
+kubectl get nodes -o wide
+kubectl get pods -n kube-system
+kubectl top nodes
+
+# Aplicación
+kubectl get all -n andes-prod
+kubectl get ingress -n andes-prod
+
+# HPA
+kubectl get hpa -n andes-prod -w
+
+# Rollback
+kubectl rollout history deployment/api -n andes-prod
+kubectl rollout undo deployment/api -n andes-prod
+
+# Destrucción
+./scripts/destroy.ps1
+</code></pre>
+<h2 id="anexo-b-estructura-del-repositorio">Anexo B. Estructura del repositorio</h2>
+<pre><code class="language-text">apps/api/          API Node.js + Dockerfile
+apps/frontend/     Nginx estático + Dockerfile
+infra/             Terraform (VPC, EKS, node group, ECR)
+k8s/               Manifiestos de Kubernetes
+k8s/demo/          Manifiesto de la versión rota v1.2.0
+load-test/         Generador de carga
+scripts/           build-push, install-addons, deploy, destroy
+.github/workflows/ Pipeline de GitHub Actions
+docs/              Informe, diagrama y evidencias
+</code></pre>
+</body></html>

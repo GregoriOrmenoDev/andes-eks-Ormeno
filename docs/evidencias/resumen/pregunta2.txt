@@ -1,0 +1,16 @@
+﻿1) Con requests.cpu=100m:
+   api  Deployment/api  cpu: 1%/60%   2  2  (escala normal)
+
+2) Se eliminan requests.cpu y limits.cpu:
+   {"limits":{"memory":"256Mi"},"requests":{"memory":"128Mi"}}
+   api  Deployment/api  cpu: <unknown>/60%   2  6  2
+
+3) Carga real de 90 s / 80 hilos: 27 270 solicitudes (~289 rps)
+   t=10s  cpu: <unknown>/60%  REPLICAS 2
+   t=37s  cpu: <unknown>/60%  REPLICAS 2
+   t=63s  cpu: <unknown>/60%  REPLICAS 2
+   t=88s  cpu: <unknown>/60%  REPLICAS 2
+   CPU de los pods: 90m y 78m  -> el HPA NO escala.
+
+4) Se restaura requests.cpu=100m / limits.cpu=500m:
+   api  Deployment/api  cpu: 7%/60%   2  6  2

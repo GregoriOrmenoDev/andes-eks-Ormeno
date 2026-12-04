@@ -1,0 +1,135 @@
+﻿===== Fase 8: rolling update, version rota y rollback =====
+Fecha: 2026-12-03 19:28:16 -05:00
+Repositorio: 730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api
+Estrategia: maxSurge=1, maxUnavailable=0, minReadySeconds=5
+
+--- 0) Punto de partida: v1.0.0 ---
+deployment.apps/api image updated
+
+deployment.apps/api env updated
+
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+deployment "api" successfully rolled out
+
+POD                    READY   IMAGE
+api-6cdf68f74f-8n5sm   true    730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api:v1.0.0
+api-6cdf68f74f-dfhp8   true    730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api:v1.0.0
+
+--- 1) Rolling update a v1.1.0 con sonda de disponibilidad ---
+deployment.apps/api image updated
+
+deployment.apps/api env updated
+
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+deployment "api" successfully rolled out
+
+POD                    READY   IMAGE
+api-7bb58bbfd7-9s89r   true    730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api:v1.1.0
+api-7bb58bbfd7-9vck2   true    730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api:v1.1.0
+
+Version publica: {"version":"v1.1.0"}
+--- Sonda de disponibilidad durante el rolling update ---
+total=227 ok=225 errors=2 availability=99.12%
+avg_ms=240.8 p95_ms=222.3 codes={200: 225, 502: 1, 'conn_error': 1}
+
+
+--- 2) Version rota v1.2.0 (FORCE_CRASH=true) ---
+deployment.apps/api configured
+
+POD                    READY   STATE    RESTARTS   IMAGE
+api-6fd85b94d7-lm7rh   false   <none>   3          730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api:v1.2.0
+api-7bb58bbfd7-9s89r   true    <none>   0          730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api:v1.1.0
+api-7bb58bbfd7-9vck2   true    <none>   0          730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api:v1.1.0
+
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+api    2/2     1            2           24m
+
+
+    Image:          730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api:v1.2.0
+    State:          Terminated
+      Reason:       Error
+      Exit Code:    1
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1
+    Restart Count:  3
+    Image:          730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api:v1.1.0
+    State:          Running
+    Restart Count:  0
+    Image:          730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api:v1.1.0
+    State:          Running
+    Restart Count:  0
+
+
+
+--- Logs de la version rota ---
+kubectl : Found 3 pods, using pod/api-7bb58bbfd7-9s89r
+En C:\Users\Mitchel\Downloads\Nueva carpeta\andes-market-ap7\scripts\demo-rollout.ps1: 71 Carácter: 7
++ Log ((kubectl logs -n andes-prod deployment/api --tail=20 2>&1 | Out- ...
++       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Found 3 pods, u...bb58bbfd7-9s89r:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Database ready
+Andes API v1.1.0 listening on 3000
+
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+kubectl : error: timed out waiting for the condition
+En C:\Users\Mitchel\Downloads\Nueva carpeta\andes-market-ap7\scripts\demo-rollout.ps1: 72 Carácter: 7
++ Log ((kubectl rollout status deployment/api -n andes-prod --timeout=2 ...
++       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: timed ou...r the condition:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+--- 3) Rollback con kubectl rollout undo ---
+kubectl : Warning: resource deployments/api was previously managed with 'kubectl apply'. Rolling back will not update 
+the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 
+'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+En C:\Users\Mitchel\Downloads\Nueva carpeta\andes-market-ap7\scripts\demo-rollout.ps1: 75 Carácter: 7
++ Log ((kubectl rollout undo deployment/api -n andes-prod 2>&1 | Out-St ...
++       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: resour...n file instead.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+deployment.apps/api rolled back
+
+deployment "api" successfully rolled out
+
+POD                    READY   IMAGE
+api-7bb58bbfd7-9s89r   true    730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api:v1.1.0
+api-7bb58bbfd7-9vck2   true    730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api:v1.1.0
+
+deployment.apps/api 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+6         <none>
+7         <none>
+8         <none>
+10        <none>
+11        <none>
+
+
+Version publica tras rollback: {"version":"v1.1.0"}
+
+--- 4) Log directo del pod v1.2.0 (FORCE_CRASH=true) ---
+FORCE_CRASH=true: simulando la version rota v1.2.0
+
+POD           READY   REASON   EXIT
+broken-demo   false   Error    1
+

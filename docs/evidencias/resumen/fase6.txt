@@ -1,0 +1,11 @@
+﻿$ kubectl get ingress -n andes-prod
+NAME            CLASS   ADDRESS                                                   PORTS
+andes-ingress   alb     andes-alb-ormeno-1635621878.us-east-1.elb.amazonaws.com   80
+
+Reglas:
+  /api   -> api:80       (10.0.12.83:3000, 10.0.11.131:3000)
+  /      -> frontend:80  (10.0.11.10:8080, 10.0.12.244:8080)
+
+Anotaciones: scheme=internet-facing, target-type=ip, healthcheck-path=/health
+$ curl http://$ALB/          -> HTTP 200 (1572 bytes)
+$ curl http://$ALB/api/version -> {"version":"v1.0.0"}

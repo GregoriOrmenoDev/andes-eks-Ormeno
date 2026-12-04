@@ -1,0 +1,24 @@
+﻿===== Fase 9: logs en CloudWatch =====
+Fecha: 2026-12-03 19:35:15 -05:00
+Log group: /andes/eks/andes-prod (Fluent Bit DaemonSet en amazon-cloudwatch)
+
+-------------------------------------------------------
+|                  DescribeLogGroups                  |
++------------------------+------------+---------------+
+|          name          | retention  |  storedBytes  |
++------------------------+------------+---------------+
+|  /andes/eks/andes-prod |  None      |  0            |
++------------------------+------------+---------------+
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+|                                                                      DescribeLogStreams                                                                      |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|  from-fluent-bit-kube.var.log.containers.frontend-66685cb7cf-2xrfg_andes-prod_frontend-f1100715ae3aedddb80882f87d3f2d153c937691f3f09fa4fddda593b933c275.log  |
+|  from-fluent-bit-kube.var.log.containers.frontend-66685cb7cf-7cjl4_andes-prod_frontend-13d9bab5ff09c804cceed6e49ec3aaa43b24f35570664ca7dac123be19bedcc3.log  |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+
+--- Ultimos eventos (aplicacion) ---
+{"log":"2026-12-04T00:34:35.386042799Z stdout F 10.0.2.162 - - [04/Dec/2026:00:34:35 +0000] \"GET / HTTP/1.1\" 200 1572 \"-\" \"Mozilla/5.0 (Windows NT; Windows NT 10.0; es-PE) WindowsPowerShell/5.1.26100.9818\" \"38.250.152.112\""}	{"log":"2026-12-04T00:34:35.499669961Z stdout F 10.0.2.162 - - [04/Dec/2026:00:34:35 +0000] \"GET / HTTP/1.1\" 200 1572 \"-\" \"Mozilla/5.0 (Windows NT; Windows NT 10.0; es-PE) WindowsPowerShell/5.1.26100.9818\" \"38.250.152.112\""}	{"log":"2026-12-04T00:34:35.607842071Z stdout F 10.0.2.162 - - [04/Dec/2026:00:34:35 +0000] \"GET / HTTP/1.1\" 200 1572 \"-\" \"Mozilla/5.0 (Windows NT; Windows NT 10.0; es-PE) WindowsPowerShell/5.1.26100.9818\" \"38.250.152.112\""}	{"log":"2026-12-04T00:34:35.715679542Z stdout F 10.0.2.162 - - [04/Dec/2026:00:34:35 +0000] \"GET / HTTP/1.1\" 200 1572 \"-\" \"Mozilla/5.0 (Windows NT; Windows NT 10.0; es-PE) WindowsPowerShell/5.1.26100.9818\" \"38.250.152.112\""}	{"log":"2026-12-04T00:34:35.823332311Z stdout F 10.0.2.162 - - [04/Dec/2026:00:34:35 +0000] \"GET / HTTP/1.1\" 200 1572 \"-\" \"Mozilla/5.0 (Windows NT; Windows NT 10.0; es-PE) WindowsPowerShell/5.1.26100.9818\" \"38.250.152.112\""}	{"log":"2026-12-04T00:34:56.648688053Z stdout F 10.0.2.162 - - [04/Dec/2026:00:34:56 +0000] \"GET / HTTP/1.1\" 200 1572 \"-\" \"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.6312.86 Safari/537.36\" \"45.156.129.195\""}	{"log":"2026-12-04T00:34:57.213677337Z stdout F 10.0.2.162 - - [04/Dec/2026:00:34:57 +0000] \"GET /favicon.ico HTTP/1.1\" 200 1572 \"-\" \"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.6312.86 Safari/537.36\" \"45.156.129.187\""}
+

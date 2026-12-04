@@ -4,15 +4,15 @@
 # Si el laboratorio no permite logs:PutLogEvents, se documenta el fallback con
 # `kubectl logs` y los logs del control plane en CloudWatch.
 apiVersion: v1
+kind: Namespace
+metadata:
+  name: amazon-cloudwatch
+---
+apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: fluent-bit
   namespace: amazon-cloudwatch
----
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: amazon-cloudwatch
 ---
 apiVersion: v1
 kind: ConfigMap

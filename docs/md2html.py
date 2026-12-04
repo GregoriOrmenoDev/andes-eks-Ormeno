@@ -18,7 +18,7 @@ body = markdown.markdown(
 )
 
 CSS = """
-@page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+@page { size: A4; margin: 13mm 13mm 15mm 13mm; }
 * { box-sizing: border-box; }
 body {
   font-family: "Segoe UI", Arial, sans-serif;
@@ -38,7 +38,7 @@ table { width: 100%; border-collapse: collapse; margin: 7px 0; font-size: 8.7pt;
 th { background: #0b2a4a; color: #fff; text-align: left; padding: 5px 7px; }
 td { border: 1px solid #d5deeb; padding: 4px 7px; vertical-align: top; }
 tr:nth-child(even) td { background: #f5f8fc; }
-img { max-width: 100%; display: block; margin: 8px auto; border: 1px solid #d5deeb; border-radius: 6px; }
+img { max-width: 100%; max-height: 86mm; display: block; margin: 6px auto; border: 1px solid #d5deeb; border-radius: 6px; page-break-inside: avoid; }
 em { color: #4d5f7a; }
 hr { border: 0; border-top: 1px solid #d5deeb; margin: 12px 0; }
 blockquote { margin: 8px 0; padding: 6px 10px; background: #fff8e6; border-left: 4px solid #d99a2b; }

@@ -1,0 +1,11 @@
+﻿Productos antes:  3
+$ kubectl delete pod db-0 -n andes-prod
+pod "db-0" deleted from andes-prod namespace
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+Productos despues: 3   (los datos persisten)
+
+$ kubectl get pvc -n andes-prod
+NAME        STATUS   VOLUME                                     CAPACITY   STORAGECLASS
+data-db-0   Bound    pvc-c0116480-f7cc-497e-ad45-51e6184eb44e   5Gi        gp3
+StatefulSet + PVC + EBS gp3 conservan los datos.

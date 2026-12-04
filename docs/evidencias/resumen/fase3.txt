@@ -1,0 +1,14 @@
+﻿$ kubectl get pods -n kube-system
+aws-load-balancer-controller-...-vbw2b   1/1   Running
+aws-load-balancer-controller-...-xc6qz   1/1   Running
+metrics-server-...-nfzgr                  1/1   Running
+coredns-...-dtdsf                         1/1   Running
+coredns-...-gvnkj                         1/1   Running
+ebs-csi-controller-...-hkcb9              6/6   Running
+ebs-csi-controller-...-hzhh9              6/6   Running
+aws-node-... / kube-proxy-...             Running
+
+$ kubectl get storageclass
+gp3   ebs.csi.aws.com   Delete   WaitForFirstConsumer   true
+$ kubectl get deployments -n kube-system
+aws-load-balancer-controller  2/2   |  coredns 2/2  |  ebs-csi-controller 2/2  |  metrics-server 1/1

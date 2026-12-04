@@ -1,0 +1,38 @@
+﻿===== Fase 9: destruccion de la infraestructura =====
+Fecha: 2026-12-03 20:10:00 -05:00
+
+--- terraform destroy ---
+aws_eip.nat: Destruction complete after 1s
+aws_vpc.this: Destruction complete after 1s
+Destroy complete! Resources: 22 destroyed.
+
+--- Verificacion de recursos restantes ---
+$ aws eks list-clusters
+
+$ aws ec2 describe-nat-gateways (estado disponible)
+sin NAT Gateways
+$ aws elbv2 describe-load-balancers
+sin ALB
+$ aws ec2 describe-volumes
+vol-048261df9dbbb153d	vol-0719b0be331c0a550	vol-06c648ed2e8e1cd17	vol-072ffff0e4aa9715b	vol-0d89e1f73b6707dfd
+$ aws ecr describe-repositories
+sin repositorios ECR
+$ aws ec2 describe-vpcs --filters Name=cidr,Values=10.0.0.0/16
+sin VPC 10.0.0.0/16
+$ aws ec2 describe-addresses
+52.203.109.187
+$ aws ec2 describe-instances (running)
+i-084b2daec07ab0b78	i-0c317870a6241baa6	i-0988810f187316d0b	i-0b5af1f3a7522d8a6	i-060245b31e974ab77
+--- Recursos del cluster andes-eks-ormeno (por tag) ---
+$ aws ec2 describe-volumes --filters Name=tag:kubernetes.io/cluster/andes-eks-ormeno,Values=owned,shared
+sin volumenes del cluster
+$ aws ec2 describe-instances --filters Name=tag:eks:cluster-name,Values=andes-eks-ormeno
+sin instancias del cluster
+$ aws ec2 describe-addresses --filters Name=tag:Name,Values=andes-eks-ormeno-nat
+sin Elastic IP del NAT
+$ aws ec2 describe-security-groups --filters Name=tag:kubernetes.io/cluster/andes-eks-ormeno,Values=owned,shared
+sin security groups del cluster
+$ terraform state list
+estado vacio: 0 recursos
+
+Nota: la cuenta Vocareum es compartida; los volumenes, instancias y EIP que no llevan los tags de andes-eks-ormeno pertenecen a otros laboratorios y no se tocaron.

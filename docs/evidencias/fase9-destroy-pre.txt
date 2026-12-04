@@ -1,0 +1,30 @@
+﻿===== fase9-destroy-pre =====
+Fecha: 2026-12-03 19:11:39 -05:00
+NAME                            READY   STATUS    RESTARTS      AGE
+pod/api-8686ff5c79-2phq9        1/1     Running   1 (23s ago)   5m3s
+pod/api-8686ff5c79-gr2sk        1/1     Running   1 (23s ago)   5m3s
+pod/db-0                        1/1     Running   0             22s
+pod/frontend-66685cb7cf-2xrfg   1/1     Running   0             4m57s
+pod/frontend-66685cb7cf-7cjl4   1/1     Running   0             4m57s
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
+service/api        ClusterIP   172.20.226.47    <none>        80/TCP     5m5s
+service/db         ClusterIP   None             <none>        5432/TCP   5m36s
+service/frontend   ClusterIP   172.20.170.156   <none>        80/TCP     4m59s
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/api        2/2     2            0           5m3s
+deployment.apps/frontend   2/2     2            2           4m57s
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/api-8686ff5c79        2         2         2       5m3s
+replicaset.apps/frontend-66685cb7cf   2         2         2       4m57s
+
+NAME                  READY   AGE
+statefulset.apps/db   1/1     5m34s
+
+NAME                                      REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/api   Deployment/api   cpu: <unknown>/60%   2         6         2          5m2s
+NAME            CLASS   HOSTS   ADDRESS                                                   PORTS   AGE
+andes-ingress   alb     *       andes-alb-ormeno-1635621878.us-east-1.elb.amazonaws.com   80      4m39s
+

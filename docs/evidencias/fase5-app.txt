@@ -1,0 +1,93 @@
+﻿===== fase5-app =====
+Fecha: 2026-12-03 19:10:37 -05:00
+NAME                            READY   STATUS    RESTARTS   AGE     IP            NODE                          NOMINATED NODE   READINESS GATES
+pod/api-8686ff5c79-2phq9        1/1     Running   0          4m1s    10.0.11.131   ip-10-0-11-34.ec2.internal    <none>           <none>
+pod/api-8686ff5c79-gr2sk        1/1     Running   0          4m1s    10.0.12.83    ip-10-0-12-230.ec2.internal   <none>           <none>
+pod/db-0                        1/1     Running   0          4m32s   10.0.11.203   ip-10-0-11-34.ec2.internal    <none>           <none>
+pod/frontend-66685cb7cf-2xrfg   1/1     Running   0          3m55s   10.0.12.244   ip-10-0-12-230.ec2.internal   <none>           <none>
+pod/frontend-66685cb7cf-7cjl4   1/1     Running   0          3m55s   10.0.11.10    ip-10-0-11-34.ec2.internal    <none>           <none>
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE     SELECTOR
+service/api        ClusterIP   172.20.226.47    <none>        80/TCP     4m3s    app=api
+service/db         ClusterIP   None             <none>        5432/TCP   4m34s   app=db
+service/frontend   ClusterIP   172.20.170.156   <none>        80/TCP     3m57s   app=frontend
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                                                               SELECTOR
+deployment.apps/api        2/2     2            2           4m1s    api          730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api:v1.0.0        app=api
+deployment.apps/frontend   2/2     2            2           3m55s   frontend     730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-frontend:v1.0.0   app=frontend
+
+NAME                                  DESIRED   CURRENT   READY   AGE     CONTAINERS   IMAGES                                                               SELECTOR
+replicaset.apps/api-8686ff5c79        2         2         2       4m1s    api          730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-api:v1.0.0        app=api,pod-template-hash=8686ff5c79
+replicaset.apps/frontend-66685cb7cf   2         2         2       3m55s   frontend     730335284122.dkr.ecr.us-east-1.amazonaws.com/andes-frontend:v1.0.0   app=frontend,pod-template-hash=66685cb7cf
+
+NAME                  READY   AGE     CONTAINERS   IMAGES
+statefulset.apps/db   1/1     4m32s   postgres     postgres:16-alpine
+
+NAME                                      REFERENCE        TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/api   Deployment/api   cpu: 1%/60%   2         6         2          4m
+NAME                  READY   AGE
+statefulset.apps/db   1/1     4m34s
+
+NAME                              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-db-0   Bound    pvc-c0116480-f7cc-497e-ad45-51e6184eb44e   5Gi        RWO            gp3            <unset>                 4m34s
+kubectl : Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+En C:\Users\Mitchel\Downloads\Nueva carpeta\andes-market-ap7\scripts\capture-evidence.ps1: 50 Carácter: 3
++   kubectl get endpoints -n andes-prod
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: v1 End...1 EndpointSlice:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+NAME       ENDPOINTS                          AGE
+api        10.0.11.131:3000,10.0.12.83:3000   4m6s
+db         10.0.11.203:5432                   4m37s
+frontend   10.0.11.10:8080,10.0.12.244:8080   4m
+Name:               db
+Namespace:          andes-prod
+CreationTimestamp:  Thu, 03 Dec 2026 19:06:07 -0500
+Selector:           app=db
+Labels:             app=db
+                    app.kubernetes.io/part-of=andes-market
+Annotations:        <none>
+Replicas:           1 desired | 1 total
+Update Strategy:    RollingUpdate
+  Partition:        0
+  MaxUnavailable:   1
+Pods Status:        1 Running / 0 Waiting / 0 Succeeded / 0 Failed
+Pod Template:
+  Labels:  app=db
+  Containers:
+   postgres:
+    Image:      postgres:16-alpine
+    Port:       5432/TCP (postgres)
+    Host Port:  0/TCP (postgres)
+    Limits:
+      cpu:     500m
+      memory:  512Mi
+    Requests:
+      cpu:      100m
+      memory:   256Mi
+    Liveness:   exec [pg_isready -U andes -d andes] delay=30s timeout=5s period=20s #success=1 #failure=3
+    Readiness:  exec [pg_isready -U andes -d andes] delay=5s timeout=5s period=10s #success=1 #failure=6
+    Environment:
+      POSTGRES_DB:        andes
+      POSTGRES_USER:      andes
+      POSTGRES_PASSWORD:  <set to the key 'POSTGRES_PASSWORD' in secret 'andes-db-secret'>  Optional: false
+      PGDATA:             /var/lib/postgresql/data/pgdata
+    Mounts:
+      /var/lib/postgresql/data from data (rw)
+  Volumes:         <none>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Volume Claims:
+  Name:          data
+  StorageClass:  gp3
+  Labels:        <none>
+  Annotations:   <none>
+  Capacity:      5Gi
+  Access Modes:  [ReadWriteOnce]
+Events:
+  Type    Reason            Age    From                    Message
+  ----    ------            ----   ----                    -------
+  Normal  SuccessfulCreate  4m37s  statefulset-controller  Create Claim data-db-0 Pod db-0 in StatefulSet db success
+  Normal  SuccessfulCreate  4m37s  statefulset-controller  Create Pod db-0 in StatefulSet db successful
+
